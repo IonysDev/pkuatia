@@ -195,6 +195,28 @@ librería (detalle en "Corregido").
   reparsear el XML en cada llamada a `getArray()`, como ya hacían `MonedaMapping` y `UnidadMedidaMapping` (D7, deuda
   D-B4). Mismo resultado; el arreglo se devuelve por valor.
 
+### Seguridad
+
+- **`robrichards/xmlseclibs` pasa de `^3.1.5` a `^4.0.2`.** Toda la rama 3.x quedó alcanzada por siete avisos de
+  seguridad publicados el 24/08/2026 (falsificación de firma por confusión RSA/HMAC, oráculos de padding, inyección
+  XPath, XXE, comparación HMAC no constante; los arregla la 4.0.0) y las versiones recientes de Composer (2.11.4 en el
+  CI; la 2.11.1 todavía la dejaba pasar el 09/11/2026) la bloquean al resolver dependencias: sin `composer.lock`, `composer install`, `composer require ionysdev/pkuatia` o
+  `composer update` terminan en "Your requirements could not be resolved" (así falló el CI de `dev` el 12/12/2026).
+  La 4.0.0 también tiene un aviso propio, corregido en la 4.0.1. Desde la 4.0, xmlseclibs firma con
+  `phpseclib/phpseclib` 3, que entra como dependencia transitiva. La firma del SIFEN no cambia (RSA-SHA256, digest
+  SHA-256, C14N exclusiva, transform enveloped) y la suite completa pasa con 4.0.2 en PHP 8.3, 8.4 y 8.5. Quien use
+  xmlseclibs directamente en su proyecto (por ejemplo a través de `SignHelper::$xmlKey`) debe revisar las notas de
+  la 4.0 (los valores predeterminados de verificación son más estrictos).
+- **No se admite todavía xmlseclibs 5.0** (09/12/2026, requiere PHP 8.3): llama a `DOMElement::getAttributeNames()`
+  al firmar y al verificar, y en PHP 8.3.0–8.3.12 esa función hace caer el proceso con un segfault
+  ([php-src#16149](https://github.com/php/php-src/issues/16149), corregido en 8.3.13). Ubuntu 24.04 trae PHP 8.3.6,
+  así que permitir la 5.0 rompería la firma en servidores de producción comunes sin un mensaje de error. La 4.0.x ya
+  no recibe correcciones; pasar a la 5.0 queda para cuando la librería exija PHP 8.3.13 o posterior.
+- Con phpseclib, un PEM combinado (certificado + clave en un solo archivo) cargaba el certificado en vez de la clave y
+  la firma fallaba con "Expected an RSA private key". `SignHelper::Init()` le pasa ahora a xmlseclibs solo el bloque
+  de la clave privada, con el método nuevo `PemHelper::extractPrivateKeyPem()` (lanza `CertificadoException` si el
+  archivo no tiene clave). Con xmlseclibs 3.x, OpenSSL encontraba la clave por su cuenta; el resultado es el mismo.
+
 ## [0.3.0] — 2026-10-15
 
 Fase C del roadmap de la evaluación del 02/10/2026 (`docs/evaluacion-2026-10-02/`): validación de documentos y

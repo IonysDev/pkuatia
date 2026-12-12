@@ -500,7 +500,7 @@ pkuatia/
 
 ## 🔧 Dependencias
 
-- **robrichards/xmlseclibs** (^3.1): Para la firma digital XML
+- **robrichards/xmlseclibs** (^4.0.2): Para la firma digital XML (trae `phpseclib/phpseclib` 3)
 - **krowinski/bcmath-extended** (^7.0): Para operaciones matemáticas de precisión extendida
 
 ## 📚 Ejemplos
