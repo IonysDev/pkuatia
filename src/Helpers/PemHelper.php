@@ -39,6 +39,25 @@ class PemHelper
         return implode("\n", $matches[0]);
     }
 
+    /**
+     * Extrae el bloque de la clave privada (PKCS#1, PKCS#8, EC o PKCS#8 cifrado) de un contenido PEM, que puede traer
+     * además uno o más certificados.
+     *
+     * Desde xmlseclibs 4.0 la clave se carga con phpseclib, que en un PEM combinado toma el certificado (una clave
+     * pública) en vez de la clave privada; OpenSSL, que usaba xmlseclibs 3.x, buscaba la clave privada por su cuenta.
+     * Nuevo en 0.3.1.
+     *
+     * @throws CertificadoException Si el contenido no tiene una clave privada.
+     */
+    public static function extractPrivateKeyPem(string $pemContent): string
+    {
+        if (!preg_match('/-----BEGIN ((?:RSA |EC |ENCRYPTED )?PRIVATE KEY)-----.*?-----END \1-----/s', $pemContent, $match)) {
+            throw CertificadoException::porMotivo(MotivoCertificado::PemInvalido, "[PemHelper] No se encontró una clave privada PEM en el archivo.");
+        }
+
+        return $match[0];
+    }
+
     public static function pemContainsPrivateKey(string $pemContent): bool
     {
         return (bool) preg_match('/-----BEGIN (?:RSA |EC |ENCRYPTED )?PRIVATE KEY-----/s', $pemContent);

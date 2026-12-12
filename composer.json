@@ -54,7 +54,7 @@
         "ext-openssl": "*",
         "ext-zip": "*",
         "ext-bcmath": "*",
-        "robrichards/xmlseclibs": "^3.1.5",
+        "robrichards/xmlseclibs": "^4.0.2",
         "krowinski/bcmath-extended": "^7.0"
     },
     "require-dev": {

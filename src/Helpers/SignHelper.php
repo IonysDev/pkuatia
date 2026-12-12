@@ -78,7 +78,9 @@ class SignHelper
             } else {
                 $x509Cert = $leer((string) $certFilePath);
             }
-            $clave->loadKey($keyFilePath, true);
+            // Solo el bloque de la clave: con un PEM combinado, phpseclib (xmlseclibs 4.0 o posterior) tomaría el
+            // certificado y la firma fallaría con "Expected an RSA private key".
+            $clave->loadKey(PemHelper::extractPrivateKeyPem($leer($keyFilePath)), false);
         } elseif ($format === Config::CERT_FORMAT_PKCS12) {
             $keys = $leer($keyFilePath);
             $componentes = Pkcs12Helper::read($keys, $passphrase);
