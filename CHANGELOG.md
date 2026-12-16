@@ -5,7 +5,7 @@ Todos los cambios notables de PKuatia se documentan en este archivo.
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y el proyecto se adhiere (en lo posible) a [Versionado Semántico](https://semver.org/lang/es/).
 
-## [0.3.1] — No publicado
+## [0.3.1] — 2026-12-16
 
 Fase D del roadmap de la evaluación del 02/10/2026 (`docs/evaluacion-2026-10-02/`): calidad del código y
 herramientas. **Compatible hacia atrás**: no se elimina ni cambia ninguna firma pública; los nombres con errores de
