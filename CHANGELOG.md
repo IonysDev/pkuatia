@@ -204,7 +204,10 @@ librería (detalle en "Corregido").
   `composer update` terminan en "Your requirements could not be resolved" (así falló el CI de `dev` el 12/12/2026).
   La 4.0.0 también tiene un aviso propio, corregido en la 4.0.1. Desde la 4.0, xmlseclibs firma con
   `phpseclib/phpseclib` 3, que entra como dependencia transitiva. La firma del SIFEN no cambia (RSA-SHA256, digest
-  SHA-256, C14N exclusiva, transform enveloped) y la suite completa pasa con 4.0.2 en PHP 8.3, 8.4 y 8.5. Quien use
+  SHA-256, C14N exclusiva, transform enveloped) y la suite completa pasa con 4.0.2 en PHP 8.3, 8.4 y 8.5. En
+  sifen-test, el 16/12/2026, todo lo firmado con la 4.0.2 se aceptó: una FE se aprobó (0260), su evento de
+  cancelación quedó registrado (0600) y la consulta por CDC lo muestra (0422), y un lote de 2 FE se recibió (0300) y
+  sus dos FE se aprobaron (0362, ambas 0260). Quien use
   xmlseclibs directamente en su proyecto (por ejemplo a través de `SignHelper::$xmlKey`) debe revisar las notas de
   la 4.0 (los valores predeterminados de verificación son más estrictos).
 - **No se admite todavía xmlseclibs 5.0** (09/12/2026, requiere PHP 8.3): llama a `DOMElement::getAttributeNames()`
