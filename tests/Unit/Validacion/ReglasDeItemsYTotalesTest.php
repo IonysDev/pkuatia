@@ -8,6 +8,7 @@ use IonysDev\Pkuatia\Core\Constants;
 use IonysDev\Pkuatia\Core\Fields\DE\A\DE;
 use IonysDev\Pkuatia\Core\Fields\DE\J\GCamFuFD;
 use IonysDev\Pkuatia\Tests\Support\DocumentoFactory as F;
+use IonysDev\Pkuatia\Validacion\CatalogoValidaciones;
 use IonysDev\Pkuatia\Validacion\OrigenError;
 use IonysDev\Pkuatia\Validacion\ValidadorDE;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -212,8 +213,9 @@ final class ReglasDeItemsYTotalesTest extends TestCase
     }
 
     /**
-     * NT-013 §2.1: la base exenta del gravado parcial (E737) tiene el código 1921, que errores-validacion.md todavía no
-     * lista (devolución a ekuat-ia); el validador lo informa con el mensaje de la NT.
+     * NT-013 §2.1: la base exenta del gravado parcial (E737) tiene el código 1921. errores-validacion.md lo lista desde
+     * ekuat-ia dad0ee3 (devolución cerrada en D0) y desde 0.3.2 la regla se declara con regla(): mensaje, campo y estado
+     * salen del catálogo, como en las demás (Fase E, E1).
      */
     public function testBaseExentaDelGravadoParcial1921(): void
     {
@@ -231,7 +233,11 @@ final class ReglasDeItemsYTotalesTest extends TestCase
         $this->assertSame('E737', $e[0]->campoMT);
         $this->assertSame('dBasExe', $e[0]->elemento);
         $this->assertFalse($e[0]->esAdvertencia);
-        $this->assertStringContainsString('base exenta', $e[0]->mensaje);
+        $catalogo = CatalogoValidaciones::describir('1921');
+        $this->assertNotNull($catalogo);
+        $this->assertSame('E737', $catalogo->id);
+        $this->assertStringStartsWith('errores-validacion.md:', $catalogo->fuente);
+        $this->assertSame($catalogo->mensaje, $e[0]->mensaje, 'El mensaje de 1921 es el del catálogo.');
         $this->assertStringContainsString('NT-013', (string) $e[0]->sugerencia);
 
         // Con la base exenta correcta no hay 1921
@@ -241,6 +247,56 @@ final class ReglasDeItemsYTotalesTest extends TestCase
         $c = self::feCuotas();
         $c->gDtipDe->gCamItem[0]->gCamIVA->dBasExe = '5';
         $this->assertCount(1, ValidadorDE::validar($c, self::ahora())->porCodigo('1921'));
+    }
+
+    /**
+     * reglaConMensaje() es el respaldo para un código que todavía no está en errores-validacion.md: si el catálogo ya lo
+     * tiene, la regla se declara con regla() y el mensaje sale de un solo lugar (Fase E, E1: 1921 era el último caso).
+     * Recorre src/Validacion/Reglas y lee el código (tercer argumento) de cada llamada.
+     */
+    public function testNingunCodigoDelCatalogoSeDeclaraConReglaConMensaje(): void
+    {
+        $archivos = glob(dirname(__DIR__, 3) . '/src/Validacion/Reglas/*.php') ?: [];
+        $this->assertNotEmpty($archivos);
+        $enElCatalogo = [];
+        foreach ($archivos as $archivo) {
+            $tokens = \PhpToken::tokenize((string) file_get_contents($archivo));
+            $total = count($tokens);
+            foreach ($tokens as $i => $t) {
+                if (!$t->is(T_STRING) || $t->text !== 'reglaConMensaje') {
+                    continue;
+                }
+                $anterior = $i - 1;
+                while ($anterior >= 0 && $tokens[$anterior]->isIgnorable()) {
+                    $anterior--;
+                }
+                if ($anterior >= 0 && $tokens[$anterior]->is(T_FUNCTION)) {
+                    continue; // la declaración en ConjuntoDeReglas
+                }
+                $nivel = 0;
+                $argumento = 0;
+                $codigo = null;
+                for ($j = $i + 1; $j < $total; $j++) {
+                    $x = $tokens[$j]->text;
+                    if ($x === '(' || $x === '[') {
+                        $nivel++;
+                    } elseif ($x === ')' || $x === ']') {
+                        if (--$nivel === 0) {
+                            break;
+                        }
+                    } elseif ($nivel === 1 && $x === ',') {
+                        $argumento++;
+                    } elseif ($nivel === 1 && $argumento === 2 && $tokens[$j]->is(T_CONSTANT_ENCAPSED_STRING)) {
+                        $codigo = trim($x, '\'"');
+                        break;
+                    }
+                }
+                if ($codigo === null || CatalogoValidaciones::describir($codigo) !== null) {
+                    $enElCatalogo[] = basename($archivo) . ':' . $t->line . ' ' . ($codigo ?? '(código no literal)');
+                }
+            }
+        }
+        $this->assertSame([], $enElCatalogo, 'Usar regla() para los códigos que ya están en el catálogo.');
     }
 
     /** @return iterable<string, array{callable(): DE, string}> */

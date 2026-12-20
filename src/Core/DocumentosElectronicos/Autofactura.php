@@ -407,10 +407,14 @@ class Autofactura extends DocumentoElectronicoComercial
 
     /**
      * Construye el RDE con gCamAE, gCamCond, ítems y totales.
-     * Debe invocarse después de definir emisor, receptor, fecha de emisión y timbrado en la clase base.
+     * Debe invocarse después de definir emisor, receptor, fecha de emisión y timbrado en la clase base, y de calcular los
+     * totales con calcTotSub() después del último addItem().
+     *
+     * @throws \IonysDev\Pkuatia\Core\Exceptions\CampoInvalidoException Si no se llamó a calcTotSub() (F001, validación 2350; hasta 0.3.1, Error de PHP).
      */
     public function autofacturaToRDE(): RDE
     {
+        $this->exigirTotales(__FUNCTION__);
         $this->gDtipDE->gCamAE = $this->gCamAE;
         $this->gDtipDE->gCamCond = $this->gCamCond;
         $this->gDtipDE->gCamItem = $this->items;

@@ -18,6 +18,24 @@ si se las engancha antes de enviar, es con una opción de `Config` que por defec
 - `src/Resources/codigos/README.md` ya no dice que el catálogo de eventos conserva códigos repetidos en 4313-4323:
   desde la NT-018 (ekuat-ia `dad0ee3`) no hay duplicados; GET022–GET030 pasaron a 4325-4335 y GET002 a 4336 (Fase E,
   E0). Los catálogos no cambian: siguen sincronizados con ekuat-ia `536d01d`.
+- La regla 1921 (E737, base exenta por ítem, NT-013) se declara con `regla()`, como las demás: el mensaje, el campo y
+  el estado salen solo del catálogo (`validaciones-de.php`, donde 1921 figura desde ekuat-ia `dad0ee3`). **El texto
+  del error no cambia**: desde 0.3.1 `reglaConMensaje()` ya prefería el del catálogo, que es igual al texto de respaldo
+  ("Error en el cálculo de la base exenta por ítem"); tampoco cambian el código, el campo ni el elemento (`dBasExe`).
+  Desaparece el texto duplicado de `ReglasDeItems`; `ConjuntoDeReglas::reglaConMensaje()` se conserva (es API
+  protegida) aunque ninguna regla de la librería lo use. Un test nuevo recorre `src/Validacion/Reglas` y falla si una
+  regla declara con `reglaConMensaje()` un código que ya está en el catálogo (Fase E, E1; devolución cerrada en D0).
+
+### Corregido
+
+- **`facturaToRDE()`, `notaDeCreditoToRDE()`, `notaDeDebitoToRDE()` y `autofacturaToRDE()` sin `calcTotSub()`
+  terminaban en un `Error` de PHP** ("Typed property …::$gTotSub must not be accessed before initialization"). Ahora
+  lanzan, antes de tocar el documento, `CampoInvalidoException` (una `ValidacionException`) con el campo del MT F001
+  (`getCampoMT()`), el elemento `gTotSub` (`getElemento()`), la validación 2350 del SIFEN (`getCodigoSifen()`) y el
+  remedio en el mensaje: llamar a `calcTotSub(<decimales>)` después del último `addItem()`. Los totales **no** se
+  calculan solos: la precisión y el redondeo (F013) los elige el emisor. Con `calcTotSub()` el XML es idéntico al de
+  0.3.1. La nota de remisión no lleva totales (F001 no corresponde con C002 = 7) y no cambia (EVALUACION §10,
+  prioridad DX 1; Fase E, E1).
 
 ## [0.3.1] — 2026-12-16
 

@@ -16,6 +16,7 @@ use IonysDev\Pkuatia\Core\Fields\DE\E\GValorRestaItem;
 use IonysDev\Pkuatia\Core\Fields\DE\E\GVehNuevo;
 use IonysDev\Pkuatia\Core\Fields\DE\F\GTotSub;
 use DateTime;
+use IonysDev\Pkuatia\Core\Exceptions\CampoInvalidoException;
 use IonysDev\Pkuatia\Core\Exceptions\ValidacionException;
 
 trait ItemValorado
@@ -502,6 +503,34 @@ trait ItemValorado
             }
         }
         return $this->gTotSub;
+    }
+
+    /**
+     * Exige los totales (F001) antes de armar el RDE: facturaToRDE(), notaDeCreditoToRDE(), notaDeDebitoToRDE() y
+     * autofacturaToRDE() lo llaman antes de tocar el documento. Hasta 0.3.1, sin calcTotSub() terminaban en
+     * "Error: Typed property …::$gTotSub must not be accessed before initialization" (EVALUACION §10, prioridad DX 1;
+     * Fase E, E1). Los totales no se calculan acá: la precisión y el redondeo (F013) los elige quien emite.
+     *
+     * @param string $metodo Método del builder que arma el RDE (para el mensaje).
+     *
+     * @throws CampoInvalidoException Si no se llamó a calcTotSub() (F001 gTotSub, validación 2350 del SIFEN).
+     */
+    private function exigirTotales(string $metodo): void
+    {
+        if (isset($this->gTotSub)) {
+            return;
+        }
+        $clase = substr((string) strrchr('\\' . static::class, '\\'), 1);
+        throw CampoInvalidoException::deCampo(
+            "[$clase::$metodo] Faltan los totales del documento (F001, gTotSub; validación 2350 del SIFEN): llamar a "
+            . "calcTotSub(<decimales>) después del último addItem() y antes de $metodo(), con los decimales de la moneda "
+            . "(0 para PYG). Los totales no se calculan solos porque la precisión y el redondeo (F013) los elige el emisor.",
+            'F001',
+            'gTotSub',
+            null,
+            'calcTotSub(<decimales>) después del último addItem()',
+            '2350'
+        );
     }
 
     ///////////////////////////////////////////////////////////
