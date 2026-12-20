@@ -13,8 +13,32 @@ herramientas y documentación para quien integra la librería y para los agentes
 0.3.1 salen idénticos byte a byte. **Las validaciones nuevas son opt-in**: devuelven un resultado en vez de lanzar y,
 si se las engancha antes de enviar, es con una opción de `Config` que por defecto está apagada.
 
+### Agregado
+
+- Catálogo `src/Resources/codigos/elementos-evento.php`, generado por `tools/generar-catalogos.php` desde los XSD de
+  producción (`Evento_v150.xsd`, `Evento_Types_v150.xsd`, `siRecepEvento_v150.xsd`) y las tablas de campos de
+  `errores/eventos-respuesta.md` de ekuat-ia `536d01d` (IDs GDE…GET), con el mismo formato que `elementos-de.php`:
+  cada elemento alcanzable desde `gGroupGesEve` (99 nombres, 129 declaraciones, 77 con ID del MT) con su tipo,
+  ocurrencia, padre, línea del XSD y campo del MT. Aparte quedan los tipos que el sobre no alcanza (37, p. ej.
+  `trGeDeVTr` o `tgGroupEvtEmi`) y las 28 diferencias entre el MT y el XSD: filas del MT fuera del sobre
+  (GER001–GERE002), `Id` de `rEve` que es atributo, GDE006 tachado, GET013 `dNomChof` y GET025 `dDesModTrans` 1-1 en
+  el MT y opcionales en el XSD (manda el XSD), y `dSerieNum`, endoso y nominación sin fila en el MT (Fase E, E2; Q-C7).
+- `CatalogoValidaciones::elementoEvento()`, `ocurrenciasElementoEvento()` y `campoMTEvento()`: como `elemento()`,
+  `ocurrenciasElemento()` y `campoMT()`, sobre el catálogo de eventos, con un padre opcional para distinguir los
+  nombres que se repiten entre eventos (`Id`, `mOtEve`, `dFecEmi`…). Sin padre, `campoMTEvento()` devuelve el ID solo
+  si todas las declaraciones coinciden; si es ambiguo devuelve `null`, nunca el ID de otro evento.
+  `InfoElemento::conXsd()` devuelve una copia que cita otro XSD: `cita()` dice `Evento_v150.xsd:<línea>` en los
+  eventos y sigue diciendo `DE_v150.xsd:<línea>` en el DE (Fase E, E2).
+- `Sifen::ValidarEventoXSD()` (`ValidadorXsd::validarEvento()`) llena el campo del MT de cada `ErrorValidacion`, como
+  ya lo hacía `ValidarDEXSD()`: el ID del elemento que nombra libxml, resuelto con su padre en el documento, y en la
+  sugerencia el ID del elemento que falta o que el XSD espera. Un sobre de transporte sin `dMotEv` sugiere informar
+  `dMotEv (GET003)`. Los errores del DE no cambian (Fase E, E2).
+
 ### Cambiado
 
+- Las cabeceras de `elementos-de.php`, `respuestas-ws.php`, `validaciones-de.php` y `validaciones-evento.php` citan
+  ekuat-ia `536d01d` (decían `dad0ee3`): se regeneraron junto con el catálogo de eventos y su contenido no cambia
+  (Fase E, E2).
 - `src/Resources/codigos/README.md` ya no dice que el catálogo de eventos conserva códigos repetidos en 4313-4323:
   desde la NT-018 (ekuat-ia `dad0ee3`) no hay duplicados; GET022–GET030 pasaron a 4325-4335 y GET002 a 4336 (Fase E,
   E0). Los catálogos no cambian: siguen sincronizados con ekuat-ia `536d01d`.

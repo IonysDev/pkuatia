@@ -116,6 +116,77 @@ final class ValidarXsdTest extends TestCase
         $this->assertFalse($r->esValido());
         $this->assertSame('rGeVeCan', $r->getErrores()[0]->elemento);
         $this->assertStringContainsString('mOtEve', $r->getErrores()[0]->mensaje);
+        // Fase E, E2: el campo del MT es el del evento (GEC001) y la sugerencia da el ID de lo que falta (GEC003).
+        $this->assertSame('GEC001', $r->getErrores()[0]->campoMT);
+        $this->assertSame('Falta mOtEve dentro de rGeVeCan. Informar mOtEve (GEC003).', $r->getErrores()[0]->sugerencia);
+    }
+
+    /**
+     * Fase E, E2 (Q-C7, hallazgo de C7): ValidarEventoXSD() completa el campo del MT con el catálogo elementos-evento. Sobre
+     * de actualización de transporte sin dMotEv (GET003: eventos-respuesta.md:188, Evento_v150.xsd:272). libxml señala el
+     * elemento que aparece donde iba dMotEv: campoMT es el de ese elemento en rGeVeTr (como en ValidarXSD(), campoMT
+     * acompaña a `elemento`) y la sugerencia nombra dMotEv con su ID.
+     */
+    public function testUnSobreDeTransporteSinMotivoInformaElIdDelMtDeDMotEv(): void
+    {
+        $casos = [
+            'cambio de chofer' => [EventoFactory::transporteCambioChofer(), 'dNomChof', 'GET013'],
+            'cambio del local de entrega' => [EventoFactory::transporteCambioLocalEntrega(), 'cDepEnt', 'GET004'],
+            'cambio de vehículo' => [EventoFactory::transporteCambioVehiculo(), 'iTipTrans', 'GET022'],
+        ];
+        foreach ($casos as $caso => [$evento, $siguiente, $campoSiguiente]) {
+            $xml = EventoFactory::firmar(EventoFactory::sobreDe($evento));
+            $this->assertTrue(Sifen::ValidarEventoXSD($xml)->esValido(), $caso);
+            $sinMotivo = preg_replace('#<dMotEv>[^<]*</dMotEv>#', '', $xml, 1);
+            $this->assertNotSame($xml, $sinMotivo, $caso);
+            $r = Sifen::ValidarEventoXSD($sinMotivo);
+            $this->assertCount(1, $r, "$caso: $r");
+            $e = $r->getErrores()[0];
+            $this->assertSame($siguiente, $e->elemento, $caso);
+            $this->assertSame($campoSiguiente, $e->campoMT, $caso);
+            $this->assertStringContainsString('Expected is ( dMotEv )', $e->mensaje, $caso);
+            $this->assertSame("$siguiente está fuera de lugar o no se admite aquí; el XSD espera dMotEv (GET003).", $e->sugerencia, $caso);
+            $this->assertStringContainsString("[XSD 0160 $campoSiguiente $siguiente]", (string) $e, $caso);
+        }
+
+        // Si después del Id no queda nada, libxml nombra al grupo: rGeVeTr (GET001), y falta dMotEv (GET003).
+        $xml = EventoFactory::firmar(EventoFactory::sobreDe(EventoFactory::transporteCambioChofer()));
+        $soloId = preg_replace('#(<rGeVeTr><Id>[^<]*</Id>).*?(</rGeVeTr>)#s', '$1$2', $xml, 1);
+        $this->assertNotSame($xml, $soloId);
+        $e = Sifen::ValidarEventoXSD($soloId)->getErrores()[0];
+        $this->assertSame('rGeVeTr', $e->elemento);
+        $this->assertSame('GET001', $e->campoMT);
+        $this->assertSame('Falta dMotEv dentro de rGeVeTr. Informar dMotEv (GET003).', $e->sugerencia);
+    }
+
+    /**
+     * Fase E, E2: un nombre repetido entre eventos lleva el ID de su evento (Id: GEC002 en la cancelación, GET002 en el
+     * transporte), también con varios eventos en el sobre. Si el documento no permite saber de qué evento es el elemento
+     * (todo en una línea y sin valor en el mensaje), campoMT queda en null: nunca el ID de otro evento.
+     */
+    public function testUnElementoRepetidoLlevaElIdDelMtDeSuEvento(): void
+    {
+        $idInvalido = static fn (string $xml): string => (string) preg_replace('#<Id>[^<]*</Id>#', '<Id>123</Id>', $xml, 1);
+        $campos = static fn (string $xml): array => array_values(array_unique(array_map(static fn ($e) => $e->campoMT, Sifen::ValidarEventoXSD($xml)->getErrores())));
+
+        $this->assertSame(['GEC002'], $campos($idInvalido(EventoFactory::firmar(EventoFactory::sobreDe(EventoFactory::cancelacion())))));
+        $this->assertSame(['GET002'], $campos($idInvalido(EventoFactory::firmar(EventoFactory::sobreDe(EventoFactory::transporteCambioChofer())))));
+
+        // Cancelación y transporte en el mismo sobre, con el Id inválido en el segundo.
+        $xml = EventoFactory::firmar(EventoFactory::sobre([EventoFactory::rGesEve(EventoFactory::cancelacion(), 1), EventoFactory::rGesEve(EventoFactory::transporteCambioChofer(), 2)]));
+        $p = (int) strrpos($xml, '<Id>');
+        $dos = substr($xml, 0, $p) . $idInvalido(substr($xml, $p));
+        $this->assertSame(['GET002'], $campos($dos));
+
+        // En una sola línea: el error que cita el valor ('123') se ubica igual; el que no lo cita queda sin campo.
+        $errores = Sifen::ValidarEventoXSD(str_replace(["\r", "\n"], '', $dos))->getErrores();
+        $this->assertNotEmpty($errores);
+        foreach ($errores as $e) {
+            $this->assertContains($e->campoMT, ['GET002', null], (string) $e);
+            if (str_contains($e->mensaje, "'123'")) {
+                $this->assertSame('GET002', $e->campoMT, (string) $e);
+            }
+        }
     }
 
     public function testXmlMalFormadoOVacioDaUnSoloErrorSinElemento(): void

@@ -1,7 +1,7 @@
 <?php
 
 // ekuat-ia 08-errores-y-respuestas/respuestas-ws.md (MT v150 §12.2-12.3, resolución 0420/0421/0422 del 03/10/2026)
-// ekuat-ia @ dad0ee3
+// ekuat-ia @ 536d01d
 // Generado por tools/generar-catalogos.php. NO EDITAR A MANO.
 
 return [

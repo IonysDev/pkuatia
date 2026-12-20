@@ -1,7 +1,7 @@
 <?php
 
 // ekuat-ia 08-errores-y-respuestas/eventos-respuesta.md (MT v150 §11.6)
-// ekuat-ia @ dad0ee3
+// ekuat-ia @ 536d01d
 // Generado por tools/generar-catalogos.php. NO EDITAR A MANO.
 
 return [
