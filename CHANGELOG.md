@@ -5,6 +5,20 @@ Todos los cambios notables de PKuatia se documentan en este archivo.
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y el proyecto se adhiere (en lo posible) a [Versionado Semántico](https://semver.org/lang/es/).
 
+## [0.3.2] — No publicado
+
+Fase E del roadmap de la evaluación del 02/10/2026 (`docs/evaluacion-2026-10-02/`): DX y agentes, es decir,
+herramientas y documentación para quien integra la librería y para los agentes de IA que trabajan con ella.
+**Compatible hacia atrás**: no se elimina ni cambia ninguna firma pública; los documentos que se serializaban en
+0.3.1 salen idénticos byte a byte. **Las validaciones nuevas son opt-in**: devuelven un resultado en vez de lanzar y,
+si se las engancha antes de enviar, es con una opción de `Config` que por defecto está apagada.
+
+### Cambiado
+
+- `src/Resources/codigos/README.md` ya no dice que el catálogo de eventos conserva códigos repetidos en 4313-4323:
+  desde la NT-018 (ekuat-ia `dad0ee3`) no hay duplicados; GET022–GET030 pasaron a 4325-4335 y GET002 a 4336 (Fase E,
+  E0). Los catálogos no cambian: siguen sincronizados con ekuat-ia `536d01d`.
+
 ## [0.3.1] — 2026-12-16
 
 Fase D del roadmap de la evaluación del 02/10/2026 (`docs/evaluacion-2026-10-02/`): calidad del código y
