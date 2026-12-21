@@ -108,6 +108,7 @@ $config->dIdFilePath = "PKuatiaDId.dat.json";
 
 // Opcionales (0.3.0)
 // $config->validarXsdAntesDeEnviar = true; // EnviarDE, EnviarLoteDE y RegistrarEvento validan contra el XSD antes de tocar la red
+// $config->validarEventosAntesDeEnviar = true; // RegistrarEvento y sus atajos aplican las reglas de eventos sin red antes de firmar (0.3.2)
 // $config->soapTrace = false;              // no guardar la última solicitud/respuesta (GetLastRequest/GetLastResponse devuelven null)
 // $config->soapConnectionTimeout = 10;     // segundos para establecer la conexión (0.2.1)
 // $config->soapReadTimeout = 60;           // segundos para recibir la respuesta una vez conectado (0.3.1)
@@ -143,7 +144,8 @@ Ejemplo de `config.json`:
     "soapTrace": true,
     "soapConnectionTimeout": 10,
     "soapReadTimeout": 60,
-    "validarXsdAntesDeEnviar": false
+    "validarXsdAntesDeEnviar": false,
+    "validarEventosAntesDeEnviar": false
 }
 ```
 
@@ -339,6 +341,32 @@ foreach ($resultado as $error) {
 Y para que `EnviarDE`, `EnviarLoteDE` y `RegistrarEvento` lo hagan solos y lancen `DocumentoInvalidoException` en
 vez de enviar un XML que el SIFEN va a rechazar: `$config->validarXsdAntesDeEnviar = true;` (por defecto `false`).
 
+### Validar un evento antes de enviarlo
+
+Desde 0.3.2 los eventos (cancelación, inutilización, notificación, conformidad, disconformidad, desconocimiento y
+actualización del transporte) también se validan sin red contra las reglas del MT §11.6, sobre el objeto o sobre el
+XML:
+
+```php
+use IonysDev\Pkuatia\Sifen;
+
+$resultado = Sifen::ValidarEvento($sobre); // GGroupGesEve, un RGesEve o el XML; sin Init() ni red
+foreach ($resultado->getErrores() as $error) {
+    // "[REGLA 4001 GEC002 Id] CDC inválido (en gGroupGesEve.rGesEve[1].rEve.gGroupTiEvt.rGeVeCan). Sugerencia: ..."
+    echo $error . "\n";
+}
+foreach ($resultado->getNoVerificables() as $regla) { // lo que solo el SIFEN puede comprobar
+    echo "{$regla->codigo}: {$regla->motivo}\n";
+}
+```
+
+Comprueba 63 de las 88 validaciones vigentes. Las otras 25 dependen de datos del SIFEN (que el CDC esté aprobado,
+los eventos ya registrados, el registro de timbrados, el RUC del transportista, la hora de aprobación): no son errores
+ni cambian `esValido()`, y se listan en `getNoVerificables()` con el motivo (la tabla está en
+[src/Resources/codigos/README.md](src/Resources/codigos/README.md)). Con `$config->validarEventosAntesDeEnviar = true;`
+(por defecto `false`), `RegistrarEvento` y sus atajos validan el sobre antes de firmarlo y lanzan
+`DocumentoInvalidoException` si hay errores.
+
 ### Verificar una firma
 
 ```php
@@ -396,7 +424,7 @@ sigue funcionando, y todas implementan `PkuatiaExceptionInterface`.
 | `RespuestaException` | `PkuatiaException` | respuesta del SIFEN que no se pudo interpretar; `getRespuestaCruda()`, `getCampoFaltante()` |
 | `ValidacionException` | `\InvalidArgumentException` | datos inválidos en setters, builders y validaciones previas al envío |
 | `CampoInvalidoException` | `ValidacionException` | lo mismo, con el campo del MT y el código del SIFEN (p. ej. 1321) |
-| `DocumentoInvalidoException` | `ValidacionException` | `lanzarSiInvalido()` y `validarXsdAntesDeEnviar`; `getResultado()` |
+| `DocumentoInvalidoException` | `ValidacionException` | `lanzarSiInvalido()`, `validarXsdAntesDeEnviar` y `validarEventosAntesDeEnviar`; `getResultado()` |
 | `TransporteException` | `\SoapFault` | falla de comunicación; `getTipo()` (`TipoFallaTransporte`) y `getOperacion()` |
 | `SifenNoDisponibleException` | `TransporteException` | saturación o bloqueo temporal del SIFEN: reintentar más tarde |
 
@@ -437,6 +465,14 @@ asociada).
 2553 2555 2556 2557 2558 2559 2561 2600 2601 2602 2603 2604 2605 2606
 ```
 
+Para los eventos (`ValidarEvento`), estas 63 de las 88 validaciones del MT §11.6:
+
+```text
+4000 4001 4067 4068 4102 4103 4104 4105 4106 4107 4108 4109 4110 4111 4112 4151 4154 4201 4252 4253 4254 4255
+4256 4257 4258 4259 4260 4261 4262 4300 4301 4302 4303 4304 4305 4306 4307 4308 4309 4310 4311 4312 4313 4314
+4317 4318 4319 4320 4321 4322 4323 4324 4325 4326 4327 4328 4329 4330 4331 4332 4333 4334 4335
+```
+
 ## 🎯 Funcionalidades
 
 | Área | Métodos principales |
@@ -448,7 +484,7 @@ asociada).
 | Eventos receptor | `ConformarDE`, `DisconformarDE`, `DesconocerDE`, `NotificarRecepcionDE`, `NominarFE` |
 | Builders | `Factura`, `NotaDeCredito`, `NotaDeDebito`, `NotaDeRemision`, `Autofactura` |
 | Diagnóstico | `GetLastRequest`, `GetLastResponse` (el XML de la última solicitud y de la última respuesta) |
-| Validación sin red | `validarReglas` (builders) y `ValidadorDE::validar`, `ValidarXSD`, `ValidarEventoXSD`, `VerificarFirma` |
+| Validación sin red | `validarReglas` (builders) y `ValidadorDE::validar`, `ValidarEvento`, `ValidarXSD`, `ValidarEventoXSD`, `VerificarFirma` |
 | Lectura de respuestas | `esAprobado`, `getCodigo`, `getMensaje`, `getMotivos`, `getInfoValidacion`; `CatalogoValidaciones::describir` |
 | Ciclo de vida | `Init`, `Shutdown` |
 

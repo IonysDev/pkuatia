@@ -12,6 +12,10 @@ use Traversable;
  * Resultado de una validación (Fase C): la lista de errores y de advertencias. Es válido cuando no hay errores; las
  * advertencias (reglas que el SIFEN aprueba con observaciones) no invalidan. Se cuenta y se recorre por los errores.
  *
+ * Desde 0.3.2 (Fase E, E4) puede llevar además las reglas que aplican pero no se pueden comprobar sin red
+ * (getNoVerificables(), las informa el validador de eventos): no son errores ni advertencias y no cambian esValido(),
+ * count(), la iteración ni __toString().
+ *
  * @implements IteratorAggregate<int, ErrorValidacion>
  */
 final class ResultadoValidacion implements Countable, IteratorAggregate
@@ -20,6 +24,8 @@ final class ResultadoValidacion implements Countable, IteratorAggregate
     private array $errores = [];
     /** @var list<ErrorValidacion> */
     private array $advertencias = [];
+    /** @var list<ReglaNoVerificable> */
+    private array $noVerificables = [];
 
     public function agregar(ErrorValidacion $error): self
     {
@@ -29,6 +35,24 @@ final class ResultadoValidacion implements Countable, IteratorAggregate
             $this->errores[] = $error;
         }
         return $this;
+    }
+
+    /** Registra una regla que aplica pero no se puede comprobar sin red (no es un error). Nuevo en 0.3.2. */
+    public function agregarNoVerificable(ReglaNoVerificable $regla): self
+    {
+        $this->noVerificables[] = $regla;
+        return $this;
+    }
+
+    /**
+     * Reglas del SIFEN que aplican al documento pero dependen de datos del SIFEN (ver ReglaNoVerificable), en el orden en
+     * que se registraron. Vacío para el DE. Nuevo en 0.3.2.
+     *
+     * @return list<ReglaNoVerificable>
+     */
+    public function getNoVerificables(): array
+    {
+        return $this->noVerificables;
     }
 
     public function esValido(): bool

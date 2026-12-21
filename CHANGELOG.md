@@ -68,6 +68,32 @@ si se las engancha antes de enviar, es con una opción de `Config` que por defec
   padre de `porElemento()` puede ser el elemento que lo contiene, su tipo del XSD o la clase; sin padre, si el nombre
   se repite (`dNumTim` en `gTimb` y en `rGeVeInu`, `Id` en nueve lugares, `dCodInt` en dos grupos) devuelve `null`,
   nunca el campo de otro contexto (Fase E, E3).
+- Validador de reglas de eventos `Validacion\ValidadorEvento::validar()` y `Sifen::ValidarEvento()` (EVALUACION §11.2,
+  punto 3; Q-E3 = A): sobre un `GGroupGesEve`, un `RGesEve` o su XML (un sobre SOAP también sirve; se lee con los
+  `FromSimpleXMLElement()` de la Fase B y, si no se puede leer, el resultado trae un 0160 en vez de lanzar), aplica las
+  validaciones del MT §11.6 que se pueden comprobar sin red: 63 de las 88 vigentes (CDC con estructura y dígito
+  verificador, versión del formato, rango de la inutilización, plazo de 45 días desde la emisión y orden de las fechas,
+  RUC, DV y documento del receptor, conformidad parcial sin fecha y, en la actualización del transporte, campos según
+  el motivo, relación departamento-distrito-ciudad, descripciones que correspondan al código y RUC, DV y documento del
+  transportista). Cada error lleva el código del SIFEN, el mensaje del MT, el campo del MT del elemento en ese evento,
+  la ruta (`gGroupGesEve.rGesEve[2].rEve.gGroupTiEvt.rGeVeInu`) y el método de PKuatia que lo informa; las AO (4103,
+  4253) van como advertencias. No firma, no serializa (no llama a `toDOMElement()`), no toca la red ni modifica el
+  evento; los plazos se cuentan contra `$ahora` (por defecto, ahora en Asunción). Las reglas viven en
+  `Validacion\Reglas\Eventos`, una clase por evento con sus códigos en `VERIFICABLES` y `NO_VERIFICABLES`;
+  `ValidadorEvento::codigosVerificables()`, `codigosNoVerificables()` y `motivoNoVerificable()` las exponen. La
+  nominación y los eventos de la DNIT no tienen reglas en el MT. Clasificación de las 88:
+  `docs/evaluacion-2026-10-02/evidencia-fase-e/e4/clasificacion.md` (Fase E, E4).
+- `ReglaNoVerificable`, `ResultadoValidacion::agregarNoVerificable()` y `getNoVerificables()`: las 25 validaciones de
+  eventos que dependen de datos del SIFEN (que el CDC esté aprobado, los eventos ya registrados, el registro de
+  timbrados, el RUC del transportista en Marangatu, el plazo de cancelación desde la aprobación) se informan aparte,
+  con su motivo, solo para el evento al que aplican (4009 solo en la cancelación de una FE, 4010 en la de AF, NC, ND y
+  NR; 4315 y 4316 solo con RUC del transportista o transportista contribuyente). No son errores ni advertencias: no
+  cambian `esValido()`, `count()`, la iteración ni el texto del resultado, y el validador del DE no las usa. La tabla
+  está en `src/Resources/codigos/README.md` (Fase E, E4).
+- `Config::$validarEventosAntesDeEnviar`, con `setValidarEventosAntesDeEnviar()` y clave JSON; por defecto `false`.
+  Encendida, `RegistrarEvento()` y sus atajos (`CancelarDE()`, `InutilizarNumeros()`, `ConformarDE()`…) validan el
+  sobre con `ValidadorEvento` antes de firmarlo y lanzan `DocumentoInvalidoException`, con el resultado adjunto, si hay
+  errores; las advertencias y las no verificables no frenan el envío. Apagada, el envío no cambia (Fase E, E4).
 
 ### Cambiado
 

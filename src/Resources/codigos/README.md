@@ -42,3 +42,20 @@ longitudes; la ocurrencia obligatoria si cualquiera de los dos la exige, con el 
 no amplían la longitud: los literales que no entran van a `literalesFueraDeLongitud`. Las filas del MT son las de
 `tools/mt-complemento.php` (las que ekuat-ia no transcribe o transcribe sin las Notas Técnicas) y, con `docs/sifen-ai`,
 las de ekuat-ia. Su test de sincronía no depende de `docs/sifen-ai` y corre también en el CI.
+
+## Reglas de eventos que no se verifican sin red (0.3.2)
+
+`ValidadorEvento` (`Sifen::ValidarEvento()`) comprueba 63 de las 88 validaciones vigentes de `validaciones-evento.php`
+(`ValidadorEvento::codigosVerificables()`). Las otras 25 aplican al evento pero dependen de datos que solo tiene el
+SIFEN: se informan como `ReglaNoVerificable` en `ResultadoValidacion::getNoVerificables()`, sin invalidar el resultado,
+y `ValidadorEvento::codigosNoVerificables()` las lista (`motivoNoVerificable()` da el motivo de cada una).
+
+| Evento | Códigos | Dependen de |
+|---|---|---|
+| Cancelación | 4002, 4003, 4009, 4010 | CDC aprobado, eventos ya registrados y plazo desde la aprobación (4009 solo para una FE; 4010 para AF, NC, ND y NR) |
+| Inutilización | 4052, 4053, 4054, 4055, 4060, 4065, 4066 | registro de timbrados, DTE aprobados e inutilizaciones dentro del rango |
+| Notificación de recepción | 4113, 4101 | eventos previos sobre el CDC |
+| Conformidad | 4156, 4150, 4152, 4155 | eventos previos, existencia del CDC y plazo, DTE cancelado o ajustado por NC |
+| Disconformidad | 4205, 4200, 4202, 4204 | eventos previos, existencia del CDC y plazo, DTE cancelado |
+| Desconocimiento | 4251 | eventos previos sobre el CDC |
+| Actualización del transporte | 4315, 4316, 4336 | RUC del transportista en Marangatu (solo si hay RUC o el transportista es contribuyente) y CDC aprobado |
