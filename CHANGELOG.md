@@ -84,7 +84,7 @@ si se las engancha antes de enviar, es con una opción de `Config` que por defec
   cambia el valor: D030 `gOblAfe` 0-12 → 0-11 (NT-018), GET025 `dDesModTrans` 0-1 → 1-1 (MT), E965 `dNroMatVeh`
   1-7 → 6-7 (NT-005), GENFE012 `dNumIDRec` 1-15 → 1-20 (NT-014 y XSD), GET013 `dNomChof` 4-69 → 4-60, GET002 `Id`
   1 → 44, y E503 y G057 1-1 → 1 (la misma longitud). Solo comentarios: el código, las validaciones y el XML no cambian
-  (Fase E, E3).
+  por esto (Fase E, E3; la validación de E965 se corrigió aparte, ver "Corregido").
 - La regla 1921 (E737, base exenta por ítem, NT-013) se declara con `regla()`, como las demás: el mensaje, el campo y
   el estado salen solo del catálogo (`validaciones-de.php`, donde 1921 figura desde ekuat-ia `dad0ee3`). **El texto
   del error no cambia**: desde 0.3.1 `reglaConMensaje()` ya prefería el del catálogo, que es igual al texto de respaldo
@@ -103,6 +103,14 @@ si se las engancha antes de enviar, es con una opción de `Config` que por defec
   calculan solos: la precisión y el redondeo (F013) los elige el emisor. Con `calcTotSub()` el XML es idéntico al de
   0.3.1. La nota de remisión no lleva totales (F001 no corresponde con C002 = 7) y no cambia (EVALUACION §10,
   prioridad DX 1; Fase E, E1).
+- **`GVehTras::setDNroMatVeh()` rechazaba las matrículas de 7 caracteres** que el SIFEN acepta: exigía exactamente
+  6, pero la NT-005 fija E965 `dNroMatVeh` en 6-7 y el XSD de producción lo limita a 7 (`DE_v150.xsd:1174-1185`).
+  Ahora admite 6 o 7, y el mensaje de error lo dice ("Debe tener 6 o 7 caracteres (E965, NT-005)"); como la
+  deserialización del DE (`FromDOMElement()`, `FromSimpleXMLElement()`, `FromSifenResponseObject()`) pasa por el
+  setter, ya no aborta al leer un DE con matrícula de 7. Las de 6 se serializan igual que en 0.3.1. En el evento de
+  actualización de datos del transporte (GET030, `RGeVeTr::validar()`) siguen siendo exactamente 6: el tipo
+  `tdNroMatVeh` del XSD de eventos tiene longitud 6 (`Evento_Types_v150.xsd:524-533`), igual que el MT, y la
+  NT-005 no lo cambia (Fase E, decisión de Abilio del 20/12/2026 sobre el ajuste de E3).
 
 ## [0.3.1] — 2026-12-16
 
