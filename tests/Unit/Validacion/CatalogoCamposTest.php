@@ -216,6 +216,44 @@ final class CatalogoCamposTest extends TestCase
         $this->assertFalse($cancelacion->esObligatorio(), 'opción de un xs:choice');
     }
 
+    /** Longitud y ocurrencia con el criterio conservador XSD↔MT (regla de Abilio del 20/12/2026); la del XSD aparte. */
+    public function testLongitudYOcurrenciaSiguenElCriterioConservador(): void
+    {
+        $chofer = CatalogoCampos::porId('GET013');
+        $this->assertSame('4-60', $chofer->getLongitud(), 'MT 4-60 contra XSD 4-255');
+        $this->assertSame('1-1', $chofer->getOcurrencia(), 'MT 1-1 contra XSD 0-1');
+        $this->assertSame('0-1', $chofer->getOcurrenciaXsd());
+        $this->assertTrue($chofer->esObligatorio());
+        $this->assertTrue(CatalogoCampos::porId('GET025')->esObligatorio());
+
+        $obligaciones = CatalogoCampos::porId('D030');
+        $this->assertSame('0-11', $obligaciones->getOcurrencia(), 'NT-018 0-11 contra XSD 0-12');
+        $this->assertSame('0-12', $obligaciones->getOcurrenciaXsd());
+        $this->assertTrue($obligaciones->esLista());
+        $this->assertFalse($obligaciones->esObligatorio());
+
+        $this->assertSame('4-30', CatalogoCampos::porId('E713')->getLongitud(), 'MT 4-30 contra XSD 4-50');
+        $this->assertSame('4-50', CatalogoCampos::porId('D204')->getLongitud(), 'NT-005 4-50 = XSD 4-50');
+        $this->assertSame('5-39', CatalogoCampos::porId('D012')->getLongitud(), 'NT-010 5-39');
+        $this->assertSame('6-7', CatalogoCampos::porId('E965')->getLongitud(), 'NT-005 6-7 contra XSD 1-7');
+        // Las enumeraciones no amplían el rango: CHACO (5) y NN (2) quedan fuera y van a 'literalesFueraDeLongitud'.
+        $this->assertSame('6-16', CatalogoCampos::porId('D112')->getLongitud());
+        $this->assertSame('3', CatalogoCampos::porId('D203')->getLongitud());
+        $this->assertSame('6-15', CatalogoCampos::porId('E732')->getLongitud());
+        $this->assertSame('7-11', CatalogoCampos::porId('H003')->getLongitud());
+
+        $fuera = [];
+        foreach ((require __DIR__ . '/../../../src/Resources/codigos/campos.php')['literalesFueraDeLongitud'] as $l) {
+            $fuera[] = "{$l['campoMT']} {$l['literal']}";
+        }
+        $this->assertSame([
+            'D112 CHACO', 'D203 NN', 'D220 CHACO',
+            'E732 Exonerado (Art. 100 - Ley 6380/2019)', 'E732 Gravado parcial (Grav- Exento)',
+            'E712 NN', 'E988 NN', 'E911 NN', 'E311 CHACO', 'E318 CHACO',
+            'H003 Constancia Electrónica', 'GENFE005 NN',
+        ], $fuera);
+    }
+
     public function testInfoCampoEsInmutable(): void
     {
         $rc = new ReflectionClass(InfoCampo::class);

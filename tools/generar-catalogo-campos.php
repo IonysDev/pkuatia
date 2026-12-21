@@ -6,10 +6,11 @@
  * Uso: php tools/generar-catalogo-campos.php [--docs=<ruta al clon de ekuat-ia>]   (por defecto docs/sifen-ai, si está)
  *
  * Las fuentes del catálogo están todas en el repositorio: src/Core/Fields (reflexión), src/Resources/codigos
- * (elementos-de.php, elementos-evento.php y campos-metodos.php) y src/Resources/xsd. Antes de escribir controla el
- * comentario de cada propiedad (ID, ocurrencia y la longitud que declara el XSD) y, si encuentra el clon de ekuat-ia,
- * también la longitud de las tablas de campos del MT. Si hay alguna discrepancia no escribe nada: lista cada una con el
- * comentario propuesto y sale con 1. Los comentarios no son API: se corrigen en la propiedad.
+ * (elementos-de.php, elementos-evento.php y campos-metodos.php), src/Resources/xsd y tools/mt-complemento.php. Antes de
+ * escribir controla el comentario de cada propiedad (ID, longitud y ocurrencia) con el criterio conservador XSD↔MT:
+ * contra el XSD, las filas de tools/mt-complemento.php y, si encuentra el clon de ekuat-ia, las tablas de campos del MT.
+ * Si hay alguna discrepancia no escribe nada: lista cada una con el comentario propuesto y sale con 1. Los comentarios
+ * no son API: se corrigen en la propiedad.
  *
  * Cuándo correrlo: al agregar o renombrar una propiedad, un setter o un getter de src/Core/Fields, al cambiar el
  * comentario de una propiedad o campos-metodos.php, y después de regenerar elementos-de.php o elementos-evento.php con
@@ -53,6 +54,7 @@ GeneradorCatalogoCampos::escribir($ruta, $catalogo, GeneradorCatalogoCampos::ORI
 
 $conSetter = count(array_filter($catalogo['campos'], fn (array $e) => $e['setter'] !== null));
 echo 'campos.php: ' . count($catalogo['campos']) . " campos ($conSetter con setter), " . count($catalogo['excepciones']) . ' excepciones a la regla de nombres, '
-  . count($catalogo['idsDelComentario']) . ' IDs del comentario, ' . count($catalogo['sinClase']) . ' elementos sin clase, '
+  . count($catalogo['idsDelComentario']) . ' IDs del comentario, ' . count($catalogo['literalesFueraDeLongitud']) . ' literales fuera de longitud, '
+  . count($catalogo['sinClase']) . ' elementos sin clase, '
   . count($catalogo['sinElemento']) . " propiedades sin elemento.\n";
-echo $conMT ? "Comentarios controlados contra el XSD, los catálogos y el MT de $docs.\n" : "Sin el clon de ekuat-ia: comentarios controlados contra el XSD y los catálogos (no contra el MT).\n";
+echo $conMT ? "Comentarios controlados contra el XSD, los catálogos, tools/mt-complemento.php y el MT de $docs.\n" : "Sin el clon de ekuat-ia: comentarios controlados contra el XSD, los catálogos y tools/mt-complemento.php (no contra las tablas del MT de ekuat-ia).\n";

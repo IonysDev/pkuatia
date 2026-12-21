@@ -8,7 +8,8 @@ namespace IonysDev\Pkuatia\Validacion;
  *
  * Los datos viven en src/Resources/codigos/campos.php, generado por tools/generar-catalogo-campos.php desde la reflexión
  * sobre src/Core/Fields cruzada con elementos-de.php y elementos-evento.php (por padre y nombre de elemento) y
- * campos-metodos.php. Cada consulta devuelve InfoCampo.
+ * campos-metodos.php. Cada consulta devuelve InfoCampo. Longitud y ocurrencia siguen el criterio conservador XSD↔MT
+ * (ver InfoCampo); la ocurrencia del XSD está aparte, en InfoCampo::getOcurrenciaXsd().
  *
  * Ambigüedades: un ID del MT identifica un solo campo, pero un mismo nombre de elemento aparece en el DE y en los
  * eventos (dNumTim es C004 en gTimb y GEI002 en rGeVeInu), en varios eventos ("Id", "mOtEve") o en varios grupos del DE

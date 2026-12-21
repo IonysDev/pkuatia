@@ -26,14 +26,14 @@ class RGEveNom
     public string $mOtEve;      // GENFE003 - 5-500 - 1-1 - Motivo del evento
     public int $iNatRec;        // GENFE004 - 1     - 1-1 - Naturaleza del receptor
     public int $iTiOpe;         // GENFE027 - 1     - 1-1 - Tipo de operación
-    public string $cPaisRec;    // GENFE005 - 2-3   - 1-1 - Código de país del receptor
+    public string $cPaisRec;    // GENFE005 - 3     - 1-1 - Código de país del receptor
     public string $dDesPaisRe;  // GENFE006 - 4-50  - 1-1 - Descripción del país receptor
     public int $iTiContRec;     // GENFE007 - 1     - 0-1 - Tipo de contribuyente receptor
     public string $dRucRec;     // GENFE008 - 3-8   - 0-1 - RUC del receptor
     public int $dDVRec;         // GENFE009 - 1     - 0-1 - Dígito verificador del RUC del receptor
     public int $iTipIDRec;      // GENFE010 - 1     - 0-1 - Tipo de documento de identidad del receptor
     public string $dDTipIDRec;  // GENFE011 - 9-41  - 0-1 - Descripción del tipo de documento de identidad
-    public string $dNumIDRec;   // GENFE012 - 1-15  - 0-1 - Número de documento de identidad
+    public string $dNumIDRec;   // GENFE012 - 1-20  - 0-1 - Número de documento de identidad
     public string $dNomRec;     // GENFE013 - 4-255 - 1-1 - Nombre o razón social del receptor del DTE
     public string $dNomFanRec;  // GENFE014 - 4-255 - 0-1 - Nombre de fantasía
     public string $dDirRec;     // GENFE015 - 1-255 - 0-1 - Dirección del receptor

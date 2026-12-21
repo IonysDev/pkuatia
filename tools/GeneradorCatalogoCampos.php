@@ -22,20 +22,27 @@
  * - src/Resources/codigos/campos-metodos.php: el método del builder (Factura, NotaDeCredito…) que informa el campo.
  * - El comentario de la propiedad, con la forma `// C004 - 8 - 1-1 - Número del timbrado` (ID - longitud - ocurrencia -
  *   descripción; los grupos llevan "G" o nada como longitud): longitud, ocurrencia y descripción del catálogo.
+ * - tools/mt-complemento.php: filas del MT v150 y de sus Notas Técnicas que ekuat-ia no transcribe o transcribe distinto
+ *   del MT vigente (conComplemento()).
  *
- * El comentario es control cruzado (discrepancias()): su ID se compara con el del catálogo; su ocurrencia con la del
- * XSD (gana el XSD; los elementos de un xs:choice no se comparan, porque el XSD los declara 1-1 y el MT 0-1); su
- * longitud con la del XSD cuando el XSD la declara y, si se le pasan las filas del MT (filasMT(), desde docs/sifen-ai),
- * con la del MT. En los dos casos, si algún literal de la enumeración del XSD no entra en la longitud de referencia (la
- * del MT o, sin fila del MT, la del propio comentario), se espera ese rango ampliado hasta cubrirlo: gana el XSD. Con las
- * filas del MT también se verifica el nombre de los IDs que solo están en el comentario. Cada discrepancia se corrige en el
- * comentario, que no es API.
+ * El comentario es control cruzado (discrepancias()) con el criterio conservador XSD↔MT (regla de Abilio del
+ * 20/12/2026): ante restricciones distintas vale la que cumple las dos a la vez. Su ID se compara con el del catálogo.
+ * Su longitud tiene que ser la intersección de la del XSD (facetas length/minLength/maxLength) y la del MT: el mínimo
+ * mayor y el máximo menor. Su ocurrencia, la intersección de la del XSD y la del MT: obligatoria si cualquiera de los dos
+ * la exige, con el máximo menor (en un xs:choice el mínimo es el del MT, porque el XSD lo declara para la opción
+ * elegida). Sin fila del MT, longitud y ocurrencia tienen que caber en las del XSD. Las filas del MT son las de
+ * tools/mt-complemento.php y, si se le pasan, las de ekuat-ia (filasMT(), desde docs/sifen-ai). Las enumeraciones del XSD
+ * no amplían la longitud: los literales que quedan fuera van a 'literalesFueraDeLongitud'. Con las filas del MT también
+ * se verifica el nombre de los IDs que solo están en el comentario. Una intersección vacía es una discrepancia que no se
+ * corrige sola. Cada discrepancia se corrige en el comentario, que no es API.
  *
  * Secciones del catálogo además de 'campos', todas con su motivo:
  * - 'excepciones': campos cuyo nombre no sigue la regla elemento dXxx → propiedad $dXxx, setDXxx(), getDXxx() (E8).
  * - 'idsDelComentario': campos cuyo ID del MT sale del comentario porque los catálogos no lo tienen (ekuat-ia no
  *   transcribe esa tabla del MT, como transporte E900-E997 o la nominación rGEveNom, o es un atributo) o porque
  *   elementos-de lo asigna por nombre y el nombre se repite (dCodInt de gGrupPolSeg recibe el E701 de gCamItem).
+ * - 'literalesFueraDeLongitud': literales de una enumeración del XSD más largos o más cortos que la longitud documentada
+ *   (criterio conservador): diferencias entre el XSD y el MT, anotadas como devolución a ekuat-ia.
  * - 'sinClase': elementos con ID del MT que ninguna propiedad representa.
  * - 'sinElemento': propiedades de src/Core/Fields que no son un elemento ni un atributo del DE ni del sobre de eventos
  *   (respuestas de los web services, firma XML, eventos fuera del sobre, auxiliares privadas).
@@ -44,7 +51,7 @@ final class GeneradorCatalogoCampos
 {
     private const PREFIJO = 'IonysDev\\Pkuatia\\Core\\Fields\\';
 
-    public const ORIGEN = 'Reflexión sobre src/Core/Fields + src/Resources/codigos/elementos-de.php y elementos-evento.php (ID del MT y ocurrencias del XSD de producción) + campos-metodos.php (método del builder) + comentario de cada propiedad (longitud, ocurrencia y descripción)';
+    public const ORIGEN = 'Reflexión sobre src/Core/Fields + src/Resources/codigos/elementos-de.php y elementos-evento.php (ID del MT y ocurrencias del XSD de producción) + campos-metodos.php (método del builder) + comentario de cada propiedad (longitud y ocurrencia con el criterio conservador XSD↔MT, y descripción)';
 
     /**
      * Comentario de propiedad con la forma canónica: `// ID - longitud - ocurrencia - descripción`. La longitud puede
@@ -74,9 +81,9 @@ final class GeneradorCatalogoCampos
     }
 
     /**
-     * Discrepancias entre los comentarios de las propiedades del catálogo y sus fuentes. Sin $filasMT compara el ID, la
-     * ocurrencia y la longitud que declara el XSD; con las filas del MT (filasMT()) también la longitud del MT y el
-     * nombre de los IDs que solo están en el comentario.
+     * Discrepancias entre los comentarios de las propiedades del catálogo y sus fuentes, con el criterio conservador
+     * XSD↔MT. Sin $filasMT las filas del MT son solo las de tools/mt-complemento.php; con las de ekuat-ia (filasMT())
+     * se controlan todos los campos que tienen fila en alguna de las dos.
      *
      * @param array<string, array{campo: string, longitud: string, ocurrencia: string, descripcion: string, fuente: string}>|null $filasMT
      * @return list<array{tipo: string, clase: string, propiedad: string, archivo: string, linea: int, comentario: string, propuesta: string|null, detalle: string}>
@@ -131,6 +138,28 @@ final class GeneradorCatalogoCampos
     }
 
     /**
+     * Filas del MT de ekuat-ia ($filasMT, o ninguna) con las de tools/mt-complemento.php encima: el complemento manda,
+     * porque corrige filas que ekuat-ia transcribe del MT sin sus Notas Técnicas.
+     *
+     * @param array<string, array{campo: string, longitud: string, ocurrencia: string, descripcion: string, fuente: string}>|null $filasMT
+     * @return array<string, array{campo: string, longitud: string, ocurrencia: string, descripcion: string, fuente: string}>
+     */
+    public static function conComplemento(?array $filasMT): array
+    {
+        $res = $filasMT ?? [];
+        foreach (require __DIR__ . '/mt-complemento.php' as $id => $fila) {
+            $res[$id] = [
+              'campo' => $fila['campo'],
+              'longitud' => $fila['longitud'],
+              'ocurrencia' => $fila['ocurrencia'],
+              'descripcion' => $res[$id]['descripcion'] ?? '',
+              'fuente' => 'mt-complemento.php, ' . $fila['fuente'],
+            ];
+        }
+        return $res;
+    }
+
+    /**
      * Longitud normalizada para comparar: sin espacios, sin el tipo entre paréntesis del MT de eventos ("1-10 (N)") y sin
      * la "p" de los decimales ("1-10p(0-4)" = "1-10(0-4)"); "—", "-", "G" y "X" (grupos) quedan como "".
      */
@@ -150,6 +179,7 @@ final class GeneradorCatalogoCampos
      */
     public static function analizar(string $raiz, ?array $filasMT = null): array
     {
+        $filasMT = self::conComplemento($filasMT);
         $codigos = "$raiz/src/Resources/codigos";
         $catalogos = ['de' => require "$codigos/elementos-de.php", 'evento' => require "$codigos/elementos-evento.php"];
         $archivoXsd = ['de' => 'DE_v150.xsd', 'evento' => 'Evento_v150.xsd'];
@@ -174,6 +204,7 @@ final class GeneradorCatalogoCampos
         $sinElemento = [];
         $discrepancias = [];
         $idsDelComentario = [];
+        $literalesFuera = [];
         $clasesPorPadre = [];
         $notasUsadas = [];
         foreach (self::clases($raiz) as $clase) {
@@ -268,11 +299,17 @@ final class GeneradorCatalogoCampos
                     ];
                     $campos[] = $entrada;
 
-                    // Control cruzado del comentario.
-                    $longitudComentario = $c['longitud'] ?? ($comentario !== null ? self::comentarioFlexible($comentario)['longitud'] : null);
-                    $longitud = self::longitudEsperada($o, $doc, $campoMT, $xsd, $filasMT, $longitudComentario);
+                    // Control cruzado del comentario, con el criterio conservador XSD↔MT.
+                    $facetas = self::facetasDelElemento($o, $archivoXsd[$doc], $xsd);
+                    $longitud = self::longitudEsperada($o, $archivoXsd[$doc], $facetas, $campoMT, $filasMT);
+                    $ocurrencia = self::ocurrenciaEsperada($o, $campoMT, $filasMT, $cita);
                     $base = ['clase' => $clase, 'propiedad' => $prop, 'archivo' => $archivo, 'linea' => $lineaProp, 'comentario' => (string) $comentario,
-                      'propuesta' => self::propuesta($entrada, $comentario, $c, $longitud, $filasMT)];
+                      'propuesta' => self::propuesta($entrada, $comentario, $c, $longitud, $ocurrencia, $filasMT)];
+                    foreach (['Longitud' => $longitud, 'Ocurrencia' => $ocurrencia] as $que => $esperada) {
+                        if ($esperada !== null && $esperada['modo'] === 'vacia') {
+                            $discrepancias[] = $base + ['tipo' => 'interseccion-vacia', 'detalle' => "$que: {$esperada['fuente']} no deja ningún valor."];
+                        }
+                    }
                     if ($comentario === null) {
                         $discrepancias[] = $base + ['tipo' => 'sin-comentario', 'detalle' => 'La propiedad no tiene comentario.'];
                         continue;
@@ -288,17 +325,36 @@ final class GeneradorCatalogoCampos
                     } elseif ($fuenteId === 'comentario' && $filasMT !== null && isset($filasMT[$campoMT]) && strcasecmp($filasMT[$campoMT]['campo'], $elemento) !== 0) {
                         $discrepancias[] = $base + ['tipo' => 'id', 'detalle' => "El MT asigna $campoMT a {$filasMT[$campoMT]['campo']} ({$filasMT[$campoMT]['fuente']})."];
                     }
-                    if ($o['contenedor'] !== 'choice' && $c['ocurrencia'] !== $minMax) {
-                        $discrepancias[] = $base + ['tipo' => 'ocurrencia', 'detalle' => "Ocurrencia {$c['ocurrencia']} en el comentario y $minMax en el XSD ($cita)."];
+                    $problema = self::fueraDe($ocurrencia, $c['ocurrencia'], true);
+                    if ($problema !== null) {
+                        $discrepancias[] = $base + ['tipo' => 'ocurrencia', 'detalle' => "Ocurrencia {$c['ocurrencia']} en el comentario: $problema."];
                     }
-                    if ($longitud !== null && self::normalizarLongitud($c['longitud'] ?? '') !== self::normalizarLongitud($longitud[0])) {
-                        $discrepancias[] = $base + ['tipo' => 'longitud', 'detalle' => 'Longitud "' . ($c['longitud'] ?? '') . "\" en el comentario y \"{$longitud[0]}\" según {$longitud[1]}."];
+                    $problema = self::fueraDe($longitud, $c['longitud'] ?? '', false);
+                    if ($problema !== null) {
+                        $discrepancias[] = $base + ['tipo' => 'longitud', 'detalle' => 'Longitud "' . ($c['longitud'] ?? '') . "\" en el comentario: $problema."];
+                    }
+                    $documentada = self::normalizarLongitud($c['longitud'] ?? '');
+                    foreach (self::literalesFuera($facetas, $documentada) as [$literal, $largo]) {
+                        $literalesFuera[] = [
+                          'campoMT' => $campoMT,
+                          'elemento' => $elemento,
+                          'padre' => $o['padre'],
+                          'documento' => $doc,
+                          'xsd' => $cita,
+                          'clase' => $clase,
+                          'tipo' => "{$facetas['nombreTipo']} ({$facetas['citaTipo']})",
+                          'literal' => $literal,
+                          'largo' => $largo,
+                          'longitud' => $documentada,
+                          'motivo' => "El XSD admite \"$literal\" ($largo caracteres), fuera de la longitud documentada $documentada. Con el criterio conservador XSD↔MT la enumeración no amplía el rango: es una diferencia entre el XSD y el MT, anotada para ekuat-ia.",
+                        ];
                     }
                 }
             }
         }
 
         usort($campos, fn (array $a, array $b) => self::orden($a) <=> self::orden($b));
+        usort($literalesFuera, fn (array $a, array $b) => [...self::orden($a), $a['literal']] <=> [...self::orden($b), $b['literal']]);
 
         // Elementos con ID del MT que ninguna propiedad representa.
         $representados = [];
@@ -347,6 +403,7 @@ final class GeneradorCatalogoCampos
             'campos' => $campos,
             'excepciones' => $excepciones,
             'idsDelComentario' => $idsDelComentario,
+            'literalesFueraDeLongitud' => $literalesFuera,
             'sinClase' => $sinClase,
             'sinElemento' => $sinElemento,
           ],
@@ -661,19 +718,131 @@ final class GeneradorCatalogoCampos
     }
 
     /**
-     * Longitud que debe decir el comentario y su fuente, o null si no hay con qué comparar. Grupos: "". Si el XSD declara
-     * la longitud (facetas), la del XSD; si no, la del MT (o, sin fila del MT, la del comentario), ampliada si algún
-     * literal de la enumeración del XSD no entra en ella (gana el XSD: todo valor válido tiene que caber en el rango
-     * documentado). Sin MT ni enumeración que contradiga al comentario: null.
+     * Longitud que debe decir el comentario, con el criterio conservador (regla de Abilio del 20/12/2026): si el XSD y el
+     * MT dan rangos distintos, vale la intersección, el mínimo mayor y el máximo menor. Del XSD cuentan las facetas
+     * length, minLength y maxLength de un tipo sin patrón propio ni unión; los literales de una enumeración no amplían el
+     * rango (los que no entran van a 'literalesFueraDeLongitud').
      *
-     * @return array{0: string, 1: string}|null
+     * - 'igual': con fila del MT, el comentario dice la intersección (o el MT, si el XSD no declara longitud: decimales,
+     *   listas como "8,12,13,14").
+     * - 'dentro': sin fila del MT (ekuat-ia no transcribe todas las tablas), el rango del comentario tiene que caber en el
+     *   del XSD; puede ser más estricto, porque el MT puede pedir menos.
+     * - 'vacia': la intersección no deja ningún valor.
+     *
+     * Grupos: 'igual' a "". Null si no hay con qué comparar.
+     *
+     * @return array{modo: string, valor: ?string, min: ?int, max: ?int, fuente: string}|null
      */
-    private static function longitudEsperada(array $o, string $doc, ?string $campoMT, array $xsd, ?array $filasMT, ?string $longitudComentario): ?array
+    private static function longitudEsperada(array $o, string $archivo, array $f, ?string $campoMT, ?array $filasMT): ?array
     {
         if ($o['esGrupo']) {
-            return ['', 'grupo'];
+            return ['modo' => 'igual', 'valor' => '', 'min' => null, 'max' => null, 'fuente' => 'grupo'];
         }
-        $archivo = $doc === 'de' ? 'DE_v150.xsd' : 'Evento_v150.xsd';
+        $xMin = null;
+        $xMax = null;
+        if (!isset($f['patron']) && !isset($f['union'])) {
+            $xMin = isset($f['length']) ? (int) $f['length'] : (isset($f['minLength']) ? (int) $f['minLength'] : null);
+            $xMax = isset($f['length']) ? (int) $f['length'] : (isset($f['maxLength']) ? (int) $f['maxLength'] : null);
+        }
+        $rangoXsd = self::rango($xMin, $xMax);
+        $citaXsd = $o['contenedor'] === 'atributo' ? $o['cita'] : "$archivo:{$o['linea']}";
+        $fila = $filasMT !== null && $campoMT !== null ? ($filasMT[$campoMT] ?? null) : null;
+        $mt = $fila !== null ? self::normalizarLongitud($fila['longitud']) : '';
+        if ($mt !== '') {
+            if (preg_match('/^(\d+)(?:-(\d+))?$/', $mt, $r) === 1) {
+                $min = max((int) $r[1], $xMin ?? 0);
+                $max = min((int) ($r[2] ?? $r[1]), $xMax ?? PHP_INT_MAX);
+                $fuente = $rangoXsd === null
+                  ? "el MT ({$fila['fuente']}: $mt)"
+                  : "la intersección del MT ({$fila['fuente']}: $mt) y el XSD ($citaXsd: $rangoXsd)";
+                return ['modo' => $min > $max ? 'vacia' : 'igual', 'valor' => $min > $max ? null : self::rango($min, $max), 'min' => $min, 'max' => $max, 'fuente' => $fuente];
+            }
+            return ['modo' => 'igual', 'valor' => $mt, 'min' => null, 'max' => null, 'fuente' => "el MT ({$fila['fuente']}: $mt)"];
+        }
+        if ($rangoXsd === null) {
+            return null;
+        }
+        return ['modo' => 'dentro', 'valor' => null, 'min' => $xMin, 'max' => $xMax, 'fuente' => "el XSD ($citaXsd: $rangoXsd)"];
+    }
+
+    /**
+     * Ocurrencia que debe decir el comentario, con el criterio conservador: con fila del MT ('igual'), obligatorio si
+     * cualquiera de los dos lo exige y el máximo menor de los dos. En un xs:choice el minOccurs del XSD vale solo para la
+     * opción elegida: el mínimo es el del MT. Sin fila del MT ('dentro'), el comentario tiene que caber en el XSD (puede
+     * ser más estricto). 'vacia' si el mínimo supera al máximo.
+     *
+     * @return array{modo: string, valor: ?string, min: int, max: ?int, fuente: string}
+     */
+    private static function ocurrenciaEsperada(array $o, ?string $campoMT, ?array $filasMT, string $cita): array
+    {
+        $xMin = (int) $o['minOccurs'];
+        $xMax = $o['maxOccurs'] === null ? null : (int) $o['maxOccurs'];
+        $eleccion = $o['contenedor'] === 'choice';
+        $xsd = "el XSD ($cita: $xMin-" . ($xMax ?? 'n') . ($eleccion ? ', opción de un xs:choice' : '') . ')';
+        $fila = $filasMT !== null && $campoMT !== null ? ($filasMT[$campoMT] ?? null) : null;
+        if ($fila !== null && preg_match('/^(\d+)-(\d+|n)$/', $fila['ocurrencia'], $r) === 1) {
+            $mMax = $r[2] === 'n' ? null : (int) $r[2];
+            $min = $eleccion ? (int) $r[1] : max($xMin, (int) $r[1]);
+            $max = $xMax === null ? $mMax : ($mMax === null ? $xMax : min($xMax, $mMax));
+            $vacia = $max !== null && $min > $max;
+            return ['modo' => $vacia ? 'vacia' : 'igual', 'valor' => $vacia ? null : $min . '-' . ($max ?? 'n'), 'min' => $min, 'max' => $max,
+              'fuente' => "la intersección de $xsd y el MT ({$fila['fuente']}: {$fila['ocurrencia']})"];
+        }
+        return ['modo' => 'dentro', 'valor' => null, 'min' => $eleccion ? 0 : $xMin, 'max' => $xMax, 'fuente' => $xsd];
+    }
+
+    /** Qué tiene de malo el valor del comentario frente a lo esperado, o null si cumple (o no hay con qué comparar). */
+    private static function fueraDe(?array $esperada, string $valor, bool $esOcurrencia): ?string
+    {
+        if ($esperada === null || $esperada['modo'] === 'vacia') {
+            return null;
+        }
+        $normal = $esOcurrencia ? $valor : self::normalizarLongitud($valor);
+        if ($esperada['modo'] === 'igual') {
+            return $normal === $esperada['valor'] ? null : "se espera \"{$esperada['valor']}\" según {$esperada['fuente']}";
+        }
+        $rango = self::rangoDe($normal, $esOcurrencia);
+        $limites = $esOcurrencia ? $esperada['min'] . '-' . ($esperada['max'] ?? 'n') : (string) self::rango($esperada['min'], $esperada['max']);
+        if ($rango === null) {
+            return $normal === '' ? "falta; tiene que caber en $limites según {$esperada['fuente']}" : null;
+        }
+        [$min, $max] = $rango;
+        $cabe = ($esperada['min'] === null || $min >= $esperada['min']) && ($esperada['max'] === null || ($max !== null && $max <= $esperada['max']));
+        return $cabe ? null : "tiene que caber en $limites según {$esperada['fuente']}";
+    }
+
+    /** "4-60", "3", "mín. 4" o "máx. 255"; null sin límites. */
+    private static function rango(?int $min, ?int $max): ?string
+    {
+        if ($min === null && $max === null) {
+            return null;
+        }
+        if ($min === null) {
+            return "máx. $max";
+        }
+        if ($max === null) {
+            return "mín. $min";
+        }
+        return $min === $max ? (string) $min : "$min-$max";
+    }
+
+    /**
+     * Límites de una longitud normalizada ("4-60", "3") o de una ocurrencia ("0-1", "1-n"; máximo null = sin límite);
+     * null si no es un rango simple (decimales, listas, vacío).
+     *
+     * @return array{0: int, 1: ?int}|null
+     */
+    private static function rangoDe(string $valor, bool $esOcurrencia): ?array
+    {
+        if ($esOcurrencia) {
+            return preg_match('/^(\d+)-(\d+|n)$/', $valor, $r) === 1 ? [(int) $r[1], $r[2] === 'n' ? null : (int) $r[2]] : null;
+        }
+        return preg_match('/^(\d+)(?:-(\d+))?$/', $valor, $r) === 1 ? [(int) $r[1], (int) ($r[2] ?? $r[1])] : null;
+    }
+
+    /** Facetas del tipo simple de una declaración (o de un atributo), como las da facetas(); [] si no tiene. */
+    private static function facetasDelElemento(array $o, string $archivo, array $xsd): array
+    {
         $nodo = $o['contenedor'] === 'atributo' ? null : ($xsd['nodos'][$archivo][$o['linea']] ?? null);
         $tipoSimple = null;
         if ($nodo !== null) {
@@ -688,39 +857,36 @@ final class GeneradorCatalogoCampos
         } elseif ($o['tipo'] !== null) {
             $tipoSimple = $xsd['simples'][(string) preg_replace('/^.*:/', '', $o['tipo'])] ?? null;
         }
-        $f = $tipoSimple !== null ? self::facetas($tipoSimple, $xsd['simples']) : [];
-        if (!isset($f['patron']) && !isset($f['union'])) {
-            if (isset($f['length'])) {
-                return [$f['length'], "el XSD ($archivo:{$o['linea']})"];
-            }
-            if (isset($f['minLength'], $f['maxLength'])) {
-                return [$f['minLength'] === $f['maxLength'] ? $f['minLength'] : "{$f['minLength']}-{$f['maxLength']}", "el XSD ($archivo:{$o['linea']})"];
+        return $tipoSimple !== null ? self::facetas($tipoSimple, $xsd['simples']) : [];
+    }
+
+    /**
+     * Literales de la enumeración del XSD cuya longitud no entra en la longitud documentada (un rango simple).
+     *
+     * @return list<array{0: string, 1: int}> literal y cantidad de caracteres
+     */
+    private static function literalesFuera(array $f, string $documentada): array
+    {
+        $rango = self::rangoDe($documentada, false);
+        if ($rango === null || !isset($f['literales'])) {
+            return [];
+        }
+        $res = [];
+        foreach ($f['literales'] as $literal) {
+            $largo = (int) preg_match_all('/./su', $literal);
+            if ($largo < $rango[0] || $largo > $rango[1]) {
+                $res[] = [$literal, $largo];
             }
         }
-        $conMT = $filasMT !== null && $campoMT !== null && isset($filasMT[$campoMT]);
-        $base = $conMT ? self::normalizarLongitud($filasMT[$campoMT]['longitud']) : self::normalizarLongitud($longitudComentario);
-        $fuente = $conMT ? "el MT ({$filasMT[$campoMT]['fuente']}: $base)" : "el comentario ($base)";
-        if (isset($f['enum']) && preg_match('/^(\d+)(?:-(\d+))?$/', $base, $r) === 1) {
-            [$min, $max] = array_map('intval', explode('-', $f['enum']));
-            $minBase = (int) $r[1];
-            $maxBase = (int) ($r[2] ?? $r[1]);
-            if ($min < $minBase || $max > $maxBase) {
-                $min = min($min, $minBase);
-                $max = max($max, $maxBase);
-                return [
-                  $min === $max ? (string) $min : "$min-$max",
-                  "$fuente ampliado para cubrir los literales de la enumeración del XSD ($archivo:{$o['linea']}: {$f['enum']})",
-                ];
-            }
-        }
-        return $conMT ? [$base, "el MT ({$filasMT[$campoMT]['fuente']})"] : null;
+        return $res;
     }
 
     /**
      * Facetas de un tipo simple, del más derivado al tipo base (las del derivado mandan): length, minLength, maxLength,
-     * 'enum' (rango de longitud de los literales), 'patron' (si hay un patrón que fija la forma) y 'union'.
+     * 'literales' (los de la enumeración, con 'nombreTipo' y 'citaTipo' del tipo que los declara), 'patron' (si hay un
+     * patrón que fija la forma) y 'union'.
      *
-     * @return array<string, string>
+     * @return array<string, mixed>
      */
     private static function facetas(DOMElement $tipo, array $simples, int $profundidad = 0): array
     {
@@ -746,11 +912,13 @@ final class GeneradorCatalogoCampos
                 } elseif ($faceta->localName === 'pattern' && !in_array($valor, self::PATRONES_GENERICOS, true)) {
                     $res['patron'] = $valor;
                 } elseif ($faceta->localName === 'enumeration') {
-                    $literales[] = (int) preg_match_all('/./su', $valor);
+                    $literales[] = $valor;
                 }
             }
-            if ($literales !== []) {
-                $res['enum'] ??= min($literales) . '-' . max($literales);
+            if ($literales !== [] && !isset($res['literales'])) {
+                $res['literales'] = $literales;
+                $res['nombreTipo'] = $tipo->getAttribute('name') !== '' ? $tipo->getAttribute('name') : '(en línea)';
+                $res['citaTipo'] = basename(str_replace('\\', '/', (string) $tipo->ownerDocument?->documentURI)) . ':' . $tipo->getLineNo();
             }
             $base = (string) preg_replace('/^.*:/', '', $hijo->getAttribute('base'));
             if ($profundidad < 8 && isset($simples[$base])) {
@@ -795,11 +963,11 @@ final class GeneradorCatalogoCampos
     }
 
     /**
-     * Comentario canónico propuesto para corregir una discrepancia: ID del catálogo, longitud esperada (o la del
-     * comentario), ocurrencia del XSD (en un choice, la del comentario o la del MT) y la descripción del comentario (o la
-     * del MT).
+     * Comentario canónico propuesto para corregir una discrepancia: ID del catálogo, longitud y ocurrencia con el
+     * criterio conservador (la esperada; o la del comentario si cabe en lo que permite el XSD, y si no, recortada a eso)
+     * y la descripción del comentario (o la del MT).
      */
-    private static function propuesta(array $entrada, ?string $comentario, ?array $c, ?array $longitud, ?array $filasMT): ?string
+    private static function propuesta(array $entrada, ?string $comentario, ?array $c, ?array $longitud, array $ocurrencia, ?array $filasMT): ?string
     {
         $flexible = $c !== null ? ['id' => $c['id'], 'longitud' => $c['longitud'] ?? null, 'ocurrencia' => $c['ocurrencia'], 'descripcion' => $c['descripcion']] : self::comentarioFlexible($comentario);
         $id = $entrada['campoMT'] ?? $flexible['id'];
@@ -807,21 +975,44 @@ final class GeneradorCatalogoCampos
             return null;
         }
         $mt = $filasMT[$id] ?? null;
-        $valor = $longitud !== null ? $longitud[0] : self::normalizarLongitud($flexible['longitud']);
-        if ($valor === '' && $longitud === null && $mt !== null) {
-            $valor = self::normalizarLongitud($mt['longitud']);
+        $delComentario = (string) preg_replace('/\s+/u', '', (string) $flexible['longitud']);
+        if ($longitud !== null && $longitud['modo'] === 'igual') {
+            $valor = (string) $longitud['valor'];
+        } elseif ($longitud !== null && $longitud['modo'] === 'dentro') {
+            $valor = self::recortar(self::normalizarLongitud($delComentario), $longitud, false);
+        } elseif ($longitud !== null) {
+            $valor = '';
+        } else {
+            $valor = self::normalizarLongitud($delComentario);
+            if ($valor === '' && $mt !== null) {
+                $valor = self::normalizarLongitud($mt['longitud']);
+            }
         }
         // Notación de los comentarios: la del comentario si dice lo mismo; los decimales con "p" ("1-15p(0-8)").
-        $delComentario = (string) preg_replace('/\s+/u', '', (string) $flexible['longitud']);
         $valor = $delComentario !== '' && self::normalizarLongitud($delComentario) === $valor ? $delComentario : (string) preg_replace('/(?<=\d)\(/', 'p(', $valor);
-        if ($entrada['ocurrenciaXsd'] !== '' && $entrada['contenedor'] !== 'choice') {
-            $ocurrencia = $entrada['ocurrenciaXsd'];
-        } else {
-            $ocurrencia = $flexible['ocurrencia'] ?? ($mt !== null && preg_match('/^\d+-(\d+|n)$/', $mt['ocurrencia']) === 1 ? $mt['ocurrencia'] : $entrada['ocurrenciaXsd']);
+        $ocurrenciaPropuesta = $ocurrencia['modo'] === 'igual' ? (string) $ocurrencia['valor'] : self::recortar((string) $flexible['ocurrencia'], $ocurrencia, true);
+        $esGrupo = $longitud !== null && $longitud['fuente'] === 'grupo';
+        $descripcion = $flexible['descripcion'] ?? (($mt['descripcion'] ?? '') !== '' ? $mt['descripcion'] : '?');
+        return "// $id - " . ($esGrupo ? 'G' : ($valor === '' ? '?' : $valor)) . ' - ' . ($ocurrenciaPropuesta === '' ? '?' : $ocurrenciaPropuesta) . " - $descripcion";
+    }
+
+    /** El valor del comentario si cabe en los límites de $esperada ('dentro'); si no, recortado a ellos ("" si no se puede). */
+    private static function recortar(string $valor, array $esperada, bool $esOcurrencia): string
+    {
+        if (self::fueraDe($esperada, $valor, $esOcurrencia) === null && $valor !== '') {
+            return $valor;
         }
-        $esGrupo = $longitud !== null && $longitud[1] === 'grupo';
-        $descripcion = $flexible['descripcion'] ?? ($mt['descripcion'] ?? '?');
-        return "// $id - " . ($esGrupo ? 'G' : ($valor === '' ? '?' : $valor)) . " - $ocurrencia - $descripcion";
+        $rango = self::rangoDe($valor, $esOcurrencia);
+        $min = $esperada['min'];
+        $max = $esperada['max'];
+        if ($rango !== null) {
+            $min = $min === null ? $rango[0] : max($min, $rango[0]);
+            $max = $max === null ? $rango[1] : ($rango[1] === null ? $max : min($max, $rango[1]));
+        }
+        if ($esOcurrencia) {
+            return $max !== null && $min > $max ? '' : $min . '-' . ($max ?? 'n');
+        }
+        return $min === null || $max === null || $min > $max ? '' : (string) self::rango($min, $max);
     }
 
     private static function relativo(string $raiz, string $ruta): string

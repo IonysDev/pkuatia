@@ -26,7 +26,7 @@ class GCamIVA extends BaseSifenField
     public const AFECTACION_IVA_GRAVADO_PARCIAL = 4;
 
     public int $iAfecIVA;    // E731 - 1          - 1-1 - Forma de afectación tributaria del IVA: 1 - Gravado | 2 - Exonerado (Art. 100 - Ley 6380/2019) | 3 - Exento | 4 - Gravado parcial (Grav- Exento)
-    public string $dDesAfecIVA; // E732 - 6-37       - 1-1 - Descripción de la forma de afectación tributaria del IVA
+    public string $dDesAfecIVA; // E732 - 6-15       - 1-1 - Descripción de la forma de afectación tributaria del IVA
     public string $dPropIVA;    // E733 - 1-3p(0-8)  - 1-1 - Proporción gravada de IVA
     public int $dTasaIVA;    // E734 - 1-2        - 1-1 - Tasa del IVA (% en número entero)
     public string $dBasGravIVA; // E735 - 1-15p(0-8) - 1-1 - Base gravada del IVA por ítem

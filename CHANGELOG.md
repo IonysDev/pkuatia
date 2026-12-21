@@ -22,7 +22,9 @@ si se las engancha antes de enviar, es con una opción de `Config` que por defec
   ocurrencia, padre, línea del XSD y campo del MT. Aparte quedan los tipos que el sobre no alcanza (37, p. ej.
   `trGeDeVTr` o `tgGroupEvtEmi`) y las 28 diferencias entre el MT y el XSD: filas del MT fuera del sobre
   (GER001–GERE002), `Id` de `rEve` que es atributo, GDE006 tachado, GET013 `dNomChof` y GET025 `dDesModTrans` 1-1 en
-  el MT y opcionales en el XSD (manda el XSD), y `dSerieNum`, endoso y nominación sin fila en el MT (Fase E, E2; Q-C7).
+  el MT y opcionales en el XSD (el catálogo guarda la ocurrencia del XSD; los comentarios y `InfoCampo` siguen el
+  criterio conservador y los documentan 1-1, ver E3), y `dSerieNum`, endoso y nominación sin fila en el MT (Fase E, E2;
+  Q-C7).
 - `CatalogoValidaciones::elementoEvento()`, `ocurrenciasElementoEvento()` y `campoMTEvento()`: como `elemento()`,
   `ocurrenciasElemento()` y `campoMT()`, sobre el catálogo de eventos, con un padre opcional para distinguir los
   nombres que se repiten entre eventos (`Id`, `mOtEve`, `dFecEmi`…). Sin padre, `campoMTEvento()` devuelve el ID solo
@@ -39,21 +41,33 @@ si se las engancha antes de enviar, es con una opción de `Config` que por defec
   los 485 campos (381 del DE y 104 del sobre de eventos) da el ID del MT, el elemento, el padre, la línea del XSD, la
   ocurrencia, la clase, la propiedad, el tipo PHP, el setter, el getter, el agregador (`addXxx()`), el enum que acepta
   el setter, el método del builder y la longitud, la ocurrencia y la descripción del comentario de la propiedad.
+  Longitud y ocurrencia siguen el **criterio conservador XSD↔MT** (decisión del 20/12/2026): si el XSD de producción y
+  el MT (con sus Notas Técnicas) dan restricciones distintas, vale la que cumple los dos a la vez: la intersección de
+  las longitudes (E713 4-30 y no los 4-50 del XSD; GET013, GET018, GED006 y GEN006 4-60 y no 4-255), obligatoria si
+  cualquiera de los dos lo exige (GET013 `dNomChof` y GET025 `dDesModTrans` 1-1) y con el máximo menor (D030
+  `gOblAfe` 0-11 de la NT-018 y no los 12 del XSD). Las enumeraciones del XSD no amplían la longitud: los 12 literales
+  que no entran (`CHACO` en los departamentos 6-16, `NN` en los países 3, "Constancia Electrónica" en H003 7-11 y dos de
+  E732 6-15) se listan en `literalesFueraDeLongitud`, con su motivo.
   Aparte, cada uno con su motivo: las 17 excepciones a la regla de nombres dXxx → `$dXxx`, `setDXxx()`, `getDXxx()`
   (p. ej. `DE::$gOpeDe`, `setMotEve()` para `mOtEve`, seis descripciones de `RGeVeTr` sin setter), los 117 IDs que da
   el comentario porque ekuat-ia no transcribe esa tabla del MT (transporte E900–E997, sectores E790–E828 y EA790–EA797,
   nominación GENFE…) o porque `elementos-de.php` asigna los IDs por nombre (`dCodInt` de `gGrupPolSeg` es EA797, no
   el E701 de `gCamItem`), 2 elementos sin clase y 104 propiedades que no son elementos del DE ni del sobre.
-  El generador no escribe si el comentario de alguna propiedad no coincide con el XSD o el catálogo, y
+  El generador no escribe si el comentario de alguna propiedad no coincide con el XSD, el catálogo o el MT, y
   `CatalogoCamposSincroniaTest` (que corre también en el CI) falla si una propiedad queda fuera del catálogo o si el
-  catálogo cambia sin regenerarlo (EVALUACION §11.2, punto 2; Fase E, E3).
+  catálogo cambia sin regenerarlo. Las filas del MT que ekuat-ia no transcribe (transporte, sectores, nominación) o
+  transcribe sin sus Notas Técnicas (D204 4-50 de la NT-005, D012 5-39 y E505 1-1 de la NT-010, D030 0-11 de la NT-018)
+  o ampliadas al XSD (E732 6-15) están en `tools/mt-complemento.php` (119 filas, cada una con su página del MT o de la
+  NT), así que el control corre también sin `docs/sifen-ai` (EVALUACION §11.2, punto 2; Fase E, E3).
 - `Validacion\CatalogoCampos` e `InfoCampo`: de un ID del MT o de un elemento a la clase, la propiedad y el setter que
   lo informan. `CatalogoCampos::porId('E701')`, `porElemento('dCodInt', 'gCamItem')`, `ocurrenciasElemento()`,
   `buscar('código interno')` (sin distinguir mayúsculas ni acentos), `todos()` y `excepcionesDeNombres()` devuelven
-  `InfoCampo`, inmutable y con getters (`getClase()`, `getSetter()`, `getMetodoBuilder()`, `cita()`…). El padre de
-  `porElemento()` puede ser el elemento que lo contiene, su tipo del XSD o la clase; sin padre, si el nombre se repite
-  (`dNumTim` en `gTimb` y en `rGeVeInu`, `Id` en nueve lugares, `dCodInt` en dos grupos) devuelve `null`, nunca el
-  campo de otro contexto (Fase E, E3).
+  `InfoCampo`, inmutable y con getters (`getClase()`, `getSetter()`, `getMetodoBuilder()`, `cita()`…).
+  `getLongitud()`, `getOcurrencia()`, `esObligatorio()` y `esLista()` siguen el criterio conservador y pueden ser más
+  estrictos que el XSD; `getOcurrenciaXsd()` es la ocurrencia que declara el XSD, la que acepta la validación. El
+  padre de `porElemento()` puede ser el elemento que lo contiene, su tipo del XSD o la clase; sin padre, si el nombre
+  se repite (`dNumTim` en `gTimb` y en `rGeVeInu`, `Id` en nueve lugares, `dCodInt` en dos grupos) devuelve `null`,
+  nunca el campo de otro contexto (Fase E, E3).
 
 ### Cambiado
 
@@ -63,12 +77,14 @@ si se las engancha antes de enviar, es con una opción de `Config` que por defec
 - `src/Resources/codigos/README.md` ya no dice que el catálogo de eventos conserva códigos repetidos en 4313-4323:
   desde la NT-018 (ekuat-ia `dad0ee3`) no hay duplicados; GET022–GET030 pasaron a 4325-4335 y GET002 a 4336 (Fase E,
   E0). Los catálogos no cambian: siguen sincronizados con ekuat-ia `536d01d`.
-- Comentarios de 155 propiedades de `src/Core/Fields` (28 archivos), corregidos contra el XSD de producción y el MT:
-  140 pasan a la forma `// ID - longitud - ocurrencia - descripción` (los de `GCamSal`, `GGrupAdi`, `GGrupSup`,
-  `GVehNuevo` y las clases de eventos no la seguían) y 15 cambian la longitud: E713 `dDesPaisOrig` 4-50 (tipo
-  `tDesPais`), H003 `dDesTipDocAso` 7-22 ("Constancia Electrónica"), E732 `dDesAfecIVA` 6-37, los departamentos D112,
-  D220, E311 y E318 5-16 (el XSD admite `CHACO`), los países D203, E712, E911 y E988 2-3 (el XSD admite `NN`), E794
-  1-3, E801 1-20 y E503 y G057 1. Solo comentarios: el código y el XML no cambian (Fase E, E3).
+- Comentarios de 145 propiedades de `src/Core/Fields` (21 archivos) y el encabezado de columnas de 9 clases de
+  eventos, corregidos contra el XSD de producción y el MT con sus Notas Técnicas, con el criterio conservador XSD↔MT:
+  pasan a la forma `// ID - longitud - ocurrencia - descripción` (los de `GCamSal`, `GGrupAdi`, `GGrupSup`,
+  `GVehNuevo` y las clases de eventos no la seguían; los que no daban longitud u ocurrencia las toman del MT) y en 8
+  cambia el valor: D030 `gOblAfe` 0-12 → 0-11 (NT-018), GET025 `dDesModTrans` 0-1 → 1-1 (MT), E965 `dNroMatVeh`
+  1-7 → 6-7 (NT-005), GENFE012 `dNumIDRec` 1-15 → 1-20 (NT-014 y XSD), GET013 `dNomChof` 4-69 → 4-60, GET002 `Id`
+  1 → 44, y E503 y G057 1-1 → 1 (la misma longitud). Solo comentarios: el código, las validaciones y el XML no cambian
+  (Fase E, E3).
 - La regla 1921 (E737, base exenta por ítem, NT-013) se declara con `regla()`, como las demás: el mensaje, el campo y
   el estado salen solo del catálogo (`validaciones-de.php`, donde 1921 figura desde ekuat-ia `dad0ee3`). **El texto
   del error no cambia**: desde 0.3.1 `reglaConMensaje()` ya prefería el del catálogo, que es igual al texto de respaldo

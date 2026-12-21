@@ -8,8 +8,10 @@ namespace IonysDev\Pkuatia\Validacion;
  * CatalogoCampos (src/Resources/codigos/campos.php). Inmutable. Nuevo en 0.3.2 (Fase E, paso E3).
  *
  * La longitud, la ocurrencia y la descripción salen del comentario de la propiedad, que el generador controla contra el
- * XSD de producción y el MT (tools/generar-catalogo-campos.php); la ocurrencia que manda es la del XSD
- * (getOcurrenciaXsd()).
+ * XSD de producción y el MT con sus Notas Técnicas (tools/generar-catalogo-campos.php). Longitud y ocurrencia siguen el
+ * criterio conservador (regla de Abilio del 20/12/2026): si el XSD y el MT difieren, la restricción que cumple los dos a
+ * la vez; por eso getLongitud(), getOcurrencia(), esObligatorio() y esLista() pueden ser más estrictos que el XSD. Lo que
+ * declara el XSD, que es lo que acepta la validación, es getOcurrenciaXsd() (y la declaración de cita()).
  */
 final class InfoCampo
 {
@@ -118,7 +120,10 @@ final class InfoCampo
         return $this->cita;
     }
 
-    /** Ocurrencia según el XSD: "1-1", "0-1", "1-n"… */
+    /**
+     * Ocurrencia tal como la declara el XSD de producción (minOccurs-maxOccurs: "1-1", "0-1", "1-n"…), sin el criterio
+     * conservador: lo que acepta la validación contra el XSD. La documentada es getOcurrencia().
+     */
     public function getOcurrenciaXsd(): string
     {
         return $this->ocurrenciaXsd;
@@ -178,13 +183,21 @@ final class InfoCampo
         return $this->metodoBuilder;
     }
 
-    /** Longitud documentada (p. ej. "1-20", "1-15p(0-8)"); null en los grupos. */
+    /**
+     * Longitud documentada con el criterio conservador XSD↔MT (p. ej. "1-20", "1-15p(0-8)"): la intersección de la del
+     * XSD y la del MT. Puede ser más estricta que el XSD (E713: 4-30 contra 4-50) y dejar afuera literales de una
+     * enumeración del XSD (el catálogo los lista en 'literalesFueraDeLongitud'). Null en los grupos.
+     */
     public function getLongitud(): ?string
     {
         return $this->longitud;
     }
 
-    /** Ocurrencia documentada en el comentario de la propiedad (en un xs:choice puede ser la del MT, "0-1"). */
+    /**
+     * Ocurrencia documentada con el criterio conservador XSD↔MT ("1-1", "0-11"…): obligatoria si el XSD o el MT la exige
+     * y con el máximo menor de los dos (GET013: 1-1 aunque el XSD diga 0-1). En un xs:choice el mínimo es el del MT.
+     * La del XSD, sin el criterio, es getOcurrenciaXsd().
+     */
     public function getOcurrencia(): ?string
     {
         return $this->ocurrencia;
@@ -210,16 +223,21 @@ final class InfoCampo
         return $this->excepcion;
     }
 
-    /** True si el XSD lo exige dentro de su grupo (minOccurs ≥ 1 y no es una opción de un xs:choice). */
+    /**
+     * True si la ocurrencia documentada (getOcurrencia(), criterio conservador; sin ella, la del XSD) lo exige dentro de
+     * su grupo y no es una opción de un xs:choice. Puede ser true aunque el XSD lo admita ausente (GET013, GET025): para
+     * lo que exige el XSD, getOcurrenciaXsd().
+     */
     public function esObligatorio(): bool
     {
-        return (int) $this->ocurrenciaXsd >= 1 && $this->contenedor !== 'choice';
+        return (int) ($this->ocurrencia ?? $this->ocurrenciaXsd) >= 1 && $this->contenedor !== 'choice';
     }
 
-    /** True si el XSD admite más de una ocurrencia. */
+    /** True si la ocurrencia documentada (criterio conservador; sin ella, la del XSD) admite más de una. */
     public function esLista(): bool
     {
-        $max = substr($this->ocurrenciaXsd, (int) strpos($this->ocurrenciaXsd, '-') + 1);
+        $ocurrencia = $this->ocurrencia ?? $this->ocurrenciaXsd;
+        $max = substr($ocurrencia, (int) strpos($ocurrencia, '-') + 1);
         return $max === 'n' || (int) $max > 1;
     }
 

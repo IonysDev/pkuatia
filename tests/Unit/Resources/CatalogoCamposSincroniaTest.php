@@ -9,8 +9,9 @@ use ReflectionClass;
 /**
  * Fase E, paso E3: src/Resources/codigos/campos.php se genera con tools/generar-catalogo-campos.php desde fuentes que
  * están todas en el repositorio (src/Core/Fields por reflexión, elementos-de.php, elementos-evento.php,
- * campos-metodos.php y src/Resources/xsd), así que estas pruebas corren también en el CI. Solo la última, que controla
- * los comentarios contra las tablas del MT de ekuat-ia, necesita docs/sifen-ai y se omite sin la carpeta.
+ * campos-metodos.php, src/Resources/xsd y tools/mt-complemento.php), así que estas pruebas corren también en el CI. Solo
+ * la última, que controla los comentarios contra las tablas del MT de ekuat-ia, necesita docs/sifen-ai y se omite sin la
+ * carpeta. Longitudes y ocurrencias se controlan con el criterio conservador XSD↔MT (regla de Abilio del 20/12/2026).
  */
 final class CatalogoCamposSincroniaTest extends TestCase
 {
@@ -150,6 +151,50 @@ final class CatalogoCamposSincroniaTest extends TestCase
             $this->assertSame($cuentas['conSetter'], $conSetter, $documento);
             $this->assertSame($cuentas['sinSetter'], $sinSetter, $documento);
             $this->assertSame($cuentas['sinClase'], $enSinClase, $documento);
+        }
+    }
+
+    /**
+     * Cada literal de 'literalesFueraDeLongitud' existe en la enumeración, de verdad queda fuera de la longitud
+     * documentada del campo y lleva motivo; y todo literal fuera de esa longitud está en la lista.
+     */
+    public function testLosLiteralesFueraDeLongitudSonExactamenteLosQueNoEntran(): void
+    {
+        $catalogo = require self::CODIGOS . '/campos.php';
+        $porId = [];
+        foreach ($catalogo['campos'] as $e) {
+            $porId[$e['campoMT']] = $e;
+        }
+        $this->assertNotEmpty($catalogo['literalesFueraDeLongitud']);
+        foreach ($catalogo['literalesFueraDeLongitud'] as $l) {
+            $campo = $porId[$l['campoMT']] ?? null;
+            $this->assertNotNull($campo, $l['campoMT']);
+            $this->assertSame($campo['longitud'], $l['longitud'], $l['campoMT']);
+            $this->assertSame(1, preg_match('/^(\d+)(?:-(\d+))?$/', $l['longitud'], $r), $l['campoMT']);
+            $largo = (int) preg_match_all('/./su', $l['literal']);
+            $this->assertSame($largo, $l['largo'], $l['literal']);
+            $this->assertTrue($largo < (int) $r[1] || $largo > (int) ($r[2] ?? $r[1]), "{$l['campoMT']} {$l['literal']}");
+            $this->assertStringContainsString($l['literal'], $l['motivo']);
+            $this->assertSame(1, preg_match('/^(.+) \((\w+\.xsd):(\d+)\)$/', $l['tipo'], $t), $l['tipo']);
+            $this->assertStringContainsString("name=\"{$t[1]}\"", file(self::RAIZ . "/src/Resources/xsd/{$t[2]}")[$t[3] - 1], $l['tipo']);
+        }
+    }
+
+    /** Cada fila de tools/mt-complemento.php es de un campo del catálogo con el mismo elemento, y cita su fuente. */
+    public function testElComplementoDelMtApuntaACamposDelCatalogo(): void
+    {
+        $catalogo = require self::CODIGOS . '/campos.php';
+        $elementos = [];
+        foreach ($catalogo['campos'] as $e) {
+            $elementos[$e['campoMT']] = $e['elemento'];
+        }
+        $complemento = require self::RAIZ . '/tools/mt-complemento.php';
+        $this->assertGreaterThan(100, count($complemento));
+        foreach ($complemento as $id => $fila) {
+            $this->assertArrayHasKey($id, $elementos, $id);
+            $this->assertSame(strtolower($elementos[$id]), strtolower($fila['campo']), $id);
+            $this->assertMatchesRegularExpression('/^(MT v150|NT-\d{3}), p\. \d+$/', $fila['fuente'], $id);
+            $this->assertMatchesRegularExpression('/^\d+-(\d+|n)$/', $fila['ocurrencia'], $id);
         }
     }
 

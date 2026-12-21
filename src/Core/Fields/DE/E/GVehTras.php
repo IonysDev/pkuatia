@@ -24,7 +24,7 @@ class GVehTras extends BaseSifenField
     public int $dTipIdenVeh; // E967 - 1    - 1-1 - Tipo de identificación del vehículo: 1 = Número de identificación del vehículo | 2 = Número de matrícula del vehículo
     public string $dNroIDVeh;   // E963 - 1-20 - 0-1 - Número de identificación del vehículo
     public string $dAdicVeh;    // E964 - 1-20 - 0-1 - Datos adicionales del vehículo
-    public string $dNroMatVeh;  // E965 - 1-7  - 0-1 - Número de matrícula del vehículo (obligatorio si E967 = 2; DE_v150.xsd:1174-1185)
+    public string $dNroMatVeh;  // E965 - 6-7  - 0-1 - Número de matrícula del vehículo (obligatorio si E967 = 2; DE_v150.xsd:1174-1185)
     public string $dNroVuelo;   // E966 - 6    - 0-1 - Número de vuelo
 
     ///////////////////////////////////////////////////////////////////////

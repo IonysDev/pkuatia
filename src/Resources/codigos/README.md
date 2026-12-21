@@ -6,9 +6,9 @@
 | `validaciones-evento.php` | Validaciones de los eventos (MT §11.6). Sin códigos repetidos desde la NT-018: los que el MT repetía en 4313-4323 (GET022–GET030) pasaron a 4325-4335 y GET002 a 4336. | `08-errores-y-respuestas/eventos-respuesta.md` |
 | `respuestas-ws.php` | Códigos de resultado de los web services (MT §12.2 y §12.3), con la resolución 0420/0421/0422 del 03/10/2026. | `08-errores-y-respuestas/respuestas-ws.md` |
 | `elementos-de.php` | Elementos y tipos complejos de `DE_v150.xsd` (copia fiel): ocurrencias, padre, línea citable e ID del MT. | `00-fuentes/xsd/DE_v150.xsd` + `03-estructura-xml/campos-obligatorios.md` |
-| `elementos-evento.php` | Elementos de `Evento_v150.xsd` (copia fiel) alcanzables desde `gGroupGesEve`, con el mismo formato que `elementos-de.php` más el archivo de la línea (`xsd`) y el ID del MT **por evento** (`Id` es GEC002 en la cancelación y GET002 en el transporte). Aparte: `huerfanos` (tipos que el sobre no usa, como `trGeDeVTr`) y `diferencias` (filas del MT fuera del catálogo y ocurrencias MT↔XSD distintas; gana el XSD). | `00-fuentes/xsd/Evento_v150.xsd`, `Evento_Types_v150.xsd` y `siRecepEvento_v150.xsd` + `08-errores-y-respuestas/eventos-respuesta.md` |
+| `elementos-evento.php` | Elementos de `Evento_v150.xsd` (copia fiel) alcanzables desde `gGroupGesEve`, con el mismo formato que `elementos-de.php` más el archivo de la línea (`xsd`) y el ID del MT **por evento** (`Id` es GEC002 en la cancelación y GET002 en el transporte). Aparte: `huerfanos` (tipos que el sobre no usa, como `trGeDeVTr`) y `diferencias` (filas del MT fuera del catálogo y ocurrencias MT↔XSD distintas: el catálogo guarda la del XSD; los comentarios de `src/Core/Fields` y `campos.php` siguen el criterio conservador). | `00-fuentes/xsd/Evento_v150.xsd`, `Evento_Types_v150.xsd` y `siRecepEvento_v150.xsd` + `08-errores-y-respuestas/eventos-respuesta.md` |
 | `campos-metodos.php` | **Mantenido a mano:** qué método de PKuatia informa cada campo del MT. | — |
-| `campos.php` | Catálogo de campos (Fase E, E3): por cada elemento o atributo del DE y del sobre de eventos que modela `src/Core/Fields`, la clase, la propiedad, el setter, el getter, el agregador, el enum que acepta el setter, el método del builder, el ID del MT y la longitud, la ocurrencia y la descripción del comentario de la propiedad. Aparte, cada uno con su motivo: `excepciones` (campos que no siguen la regla dXxx → `$dXxx`, `setDXxx()`, `getDXxx()`), `idsDelComentario`, `sinClase` y `sinElemento`. | No sale de ekuat-ia: `src/Core/Fields` (reflexión) + `elementos-de.php`, `elementos-evento.php`, `campos-metodos.php` y `src/Resources/xsd` |
+| `campos.php` | Catálogo de campos (Fase E, E3): por cada elemento o atributo del DE y del sobre de eventos que modela `src/Core/Fields`, la clase, la propiedad, el setter, el getter, el agregador, el enum que acepta el setter, el método del builder, el ID del MT y la longitud, la ocurrencia y la descripción del comentario de la propiedad. Aparte, cada uno con su motivo: `excepciones` (campos que no siguen la regla dXxx → `$dXxx`, `setDXxx()`, `getDXxx()`), `idsDelComentario`, `literalesFueraDeLongitud` (literales de una enumeración del XSD que no entran en la longitud documentada), `sinClase` y `sinElemento`. | No sale de ekuat-ia: `src/Core/Fields` (reflexión) + `elementos-de.php`, `elementos-evento.php`, `campos-metodos.php`, `src/Resources/xsd` y `tools/mt-complemento.php` |
 
 Se consultan a través de `IonysDev\Pkuatia\Validacion\CatalogoValidaciones`; `campos.php`, a través de
 `IonysDev\Pkuatia\Validacion\CatalogoCampos`. Los códigos que no están en las tablas
@@ -28,13 +28,17 @@ El test de sincronía regenera en memoria y compara con lo versionado (se omite 
 No editar los archivos generados a mano.
 
 `campos.php` se regenera cuando cambia una propiedad, un setter, un getter o el comentario de una propiedad de
-`src/Core/Fields`, `campos-metodos.php` o alguno de los `elementos-*.php`:
+`src/Core/Fields`, `campos-metodos.php`, `tools/mt-complemento.php` o alguno de los `elementos-*.php`:
 
 ```
 php tools/generar-catalogo-campos.php      # con docs/sifen-ai controla también las longitudes del MT
 vendor/bin/phpunit tests/Unit/Resources/CatalogoCamposSincroniaTest.php
 ```
 
-El generador controla el comentario de cada propiedad (`// ID - longitud - ocurrencia - descripción`) contra el XSD y
-los catálogos y no escribe nada si alguno no coincide: lista la corrección propuesta. Su test de sincronía no depende de
-`docs/sifen-ai` y corre también en el CI.
+El generador controla el comentario de cada propiedad (`// ID - longitud - ocurrencia - descripción`) contra el XSD,
+los catálogos y el MT, y no escribe nada si alguno no coincide: lista la corrección propuesta. Si el XSD y el MT dan
+restricciones distintas, el comentario lleva la más conservadora (regla del 20/12/2026): la intersección de las
+longitudes; la ocurrencia obligatoria si cualquiera de los dos la exige, con el máximo menor. Las enumeraciones del XSD
+no amplían la longitud: los literales que no entran van a `literalesFueraDeLongitud`. Las filas del MT son las de
+`tools/mt-complemento.php` (las que ekuat-ia no transcribe o transcribe sin las Notas Técnicas) y, con `docs/sifen-ai`,
+las de ekuat-ia. Su test de sincronía no depende de `docs/sifen-ai` y corre también en el CI.

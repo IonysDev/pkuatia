@@ -34,7 +34,7 @@ class GTransp extends BaseSifenField
     public ?string $dNuDespImp;   // E908 - 16   - 0-1  - Número de despacho de importación
     public ?DateTime $dIniTras;     // E909 - 10   - 0-1  - Fecha estimada de inicio de traslado
     public ?DateTime $dFinTras;     // E910 - 10   - 0-1  - Fecha estimada de fin  de traslado
-    public ?string $cPaisDest;    // E911 - 2-3  - 0-1  - Código del país de destino
+    public ?string $cPaisDest;    // E911 - 3    - 0-1  - Código del país de destino
     public ?string $dPaisDest;    // E912 - 5-50 - 0-1  - Descripción del país de destino
     public ?GCamSal $gCamSal;      // E920 - G    - 0-1  - Campos que identifican el local de salida de las mercaderías
     public ?array $gCamEnt;      // E940 - G    - 0-99 - Campos que identifican el local de la entrega de las mercaderías

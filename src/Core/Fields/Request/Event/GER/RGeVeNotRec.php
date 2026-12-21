@@ -20,7 +20,7 @@ class RGeVeNotRec
     public DateTime $dFecEmi;   // GEN003 - 19         - 1-1 - Fecha de emisión del DE
     public DateTime $dFecRecep; // GEN004 - 19         - 1-1 - Fecha Recepción DE
     public int $iTipRec;        // GEN005 - 1          - 1-1 - Tipo de Receptor
-    public string $dNomRec;     // GEN006 - 4-255      - 1-1 - Nombre o Razón Social del Receptor del DE/DTE
+    public string $dNomRec;     // GEN006 - 4-60       - 1-1 - Nombre o Razón Social del Receptor del DE/DTE
     public string $dRucRec;     // GEN007 - 3-8        - 0-1 - RUC del Receptor
     public int $dDVRec;         // GEN008 - 1          - 0-1 - Dígito verificador del RUC del contribuyente receptor
     public int $dTipIDRec;      // GEN009 - 1          - 0-1 - Tipo de documento de identidad del receptor

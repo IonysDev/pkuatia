@@ -35,7 +35,7 @@ class GEmis extends BaseSifenField
     public string $dCompDir1;  // D109 - 1-255 - 0-1 - Complemento de dirección 1
     public string $dCompDir2;  // D110 - 1-255 - 0-1 - Complemento de dirección 2
     public int $cDepEmi;    // D111 - 1-2   - 1-1 - Código del departamento de emisión
-    public string $dDesDepEmi; // D112 - 5-16  - 1-1 - Descripción del departamento de emisión
+    public string $dDesDepEmi; // D112 - 6-16  - 1-1 - Descripción del departamento de emisión
     public int $cDisEmi;    // D113 - 1-4   - 0-1 - Código de la distrito de emisión
     public string $dDesDisEmi; // D114 - 1-30  - 0-1 - Descripción de la distrito de emisión
     public int $cCiuEmi;    // D115 - 1-5   - 1-1 - Código de la ciudad de emisión
