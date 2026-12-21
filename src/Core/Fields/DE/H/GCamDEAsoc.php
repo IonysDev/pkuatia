@@ -26,7 +26,7 @@ class GCamDEAsoc extends BaseSifenField
     public const TIPO_DE_DOCUMENTO_ASOCIADO_CONSTANCIA_ELECTRONICA = 3;
 
     public int $iTipDocAso;    // H002 - 1     - 1-1 - Tipo de documento asociado
-    public string $dDesTipDocAso; // H003 - 7-11  - 1-1 - Descripción del tipo de documento asociado
+    public string $dDesTipDocAso; // H003 - 7-22  - 1-1 - Descripción del tipo de documento asociado
     public string $dCdCDERef;     // H004 - 44    - 0-1 - CDC del DTE referenciado
     public int $dNTimDI;       // H005 - 8     - 0-1 - Nro. timbrado documento impreso de referencia
     public string $dEstDocAso;    // H006 - 3     - 0-1 - Establecimiento

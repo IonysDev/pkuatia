@@ -13,8 +13,8 @@ use IonysDev\Pkuatia\Core\Exceptions\ValidacionException;
  */
 class RGesEve
 {
-    // ID - DESCRIPCION- LONGITUD - OCURRENCIA
-    public REve $REve; // GDE002 - Grupos de campos generales del evento - x - 1-1
+    // ID - Longitud - Ocurrencia - Descripción
+    public REve $REve; // GDE002 - G - 1-1 - Grupos de campos generales del evento
 
     ///////////////////////////////////////////////////////////////////////
     // Getters

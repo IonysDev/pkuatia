@@ -13,8 +13,8 @@ use IonysDev\Pkuatia\Core\Exceptions\ValidacionException;
  */
 class GGroupGesEve
 {
-    // ID - DESCRIPCION- LONGITUD - OCURRENCIA
-    public array $rGesEve; // GDE001 - Raíz de Gestión de Eventos - x - 1-15
+    // ID - Longitud - Ocurrencia - Descripción
+    public array $rGesEve; // GDE001 - G - 1-15 - Raíz de Gestión de Eventos
 
     ///////////////////////////////////////////////////////////////////////
     // Setters

@@ -53,7 +53,7 @@ class GDatRec extends BaseSifenField
     // Id - Longitud - Ocurrencia - Descripción
     public int $iNatRec;     // D201 - 1     - 1-1 - Naturaleza del receptor: 1 = contribuyente | 2 = no contribuyente
     public int $iTiOpe;      // D202 - 1     - 1-1 - Tipo de operación: 1 = B2B | 2 = B2C | 3 = B2G | 4 = B2F
-    public string $cPaisRec;    // D203 - 3     - 1-1 - Código de país del receptor
+    public string $cPaisRec;    // D203 - 2-3   - 1-1 - Código de país del receptor
     public string $dDesPaisRe;  // D204 - 4-50  - 1-1 - Descripción del país del receptor
     public int $iTiContRec;  // D205 - 1     - 0-1 - Tipo de contribuyente receptor: 1 = Persona Física | 2 = Persona Jurídica
     public string $dRucRec;     // D206 - 3-8   - 0-1 - RUC del receptor
@@ -66,7 +66,7 @@ class GDatRec extends BaseSifenField
     public string $dDirRec;     // D213 - 1-255 - 0-1 - Dirección del receptor
     public int $dNumCasRec;  // D218 - 1-6   - 0-1 - Número de casa del receptor
     public int $cDepRec;     // D219 - 1-2   - 0-1 - Código del departamento del receptor
-    public string $dDesDepRec;  // D220 - 6-16  - 0-1 - Descripción del departamento del receptor
+    public string $dDesDepRec;  // D220 - 5-16  - 0-1 - Descripción del departamento del receptor
     public int $cDisRec;     // D221 - 1-4   - 0-1 - Código del distrito del receptor
     public string $dDesDisRec;  // D222 - 1-30  - 0-1 - Descripción del distrito del receptor
     public int $cCiuRec;     // D223 - 1-5   - 0-1 - Código del ciudad del receptor

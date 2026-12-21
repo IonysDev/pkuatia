@@ -33,6 +33,27 @@ si se las engancha antes de enviar, es con una opción de `Config` que por defec
   ya lo hacía `ValidarDEXSD()`: el ID del elemento que nombra libxml, resuelto con su padre en el documento, y en la
   sugerencia el ID del elemento que falta o que el XSD espera. Un sobre de transporte sin `dMotEv` sugiere informar
   `dMotEv (GET003)`. Los errores del DE no cambian (Fase E, E2).
+- Catálogo de campos `src/Resources/codigos/campos.php`, generado por `tools/generar-catalogo-campos.php` (nuevo) desde
+  fuentes que están todas en el repositorio: reflexión sobre `src/Core/Fields` cruzada por padre y nombre de elemento
+  con `elementos-de.php` y `elementos-evento.php`, más `campos-metodos.php` y los XSD de producción. Para cada uno de
+  los 485 campos (381 del DE y 104 del sobre de eventos) da el ID del MT, el elemento, el padre, la línea del XSD, la
+  ocurrencia, la clase, la propiedad, el tipo PHP, el setter, el getter, el agregador (`addXxx()`), el enum que acepta
+  el setter, el método del builder y la longitud, la ocurrencia y la descripción del comentario de la propiedad.
+  Aparte, cada uno con su motivo: las 17 excepciones a la regla de nombres dXxx → `$dXxx`, `setDXxx()`, `getDXxx()`
+  (p. ej. `DE::$gOpeDe`, `setMotEve()` para `mOtEve`, seis descripciones de `RGeVeTr` sin setter), los 117 IDs que da
+  el comentario porque ekuat-ia no transcribe esa tabla del MT (transporte E900–E997, sectores E790–E828 y EA790–EA797,
+  nominación GENFE…) o porque `elementos-de.php` asigna los IDs por nombre (`dCodInt` de `gGrupPolSeg` es EA797, no
+  el E701 de `gCamItem`), 2 elementos sin clase y 104 propiedades que no son elementos del DE ni del sobre.
+  El generador no escribe si el comentario de alguna propiedad no coincide con el XSD o el catálogo, y
+  `CatalogoCamposSincroniaTest` (que corre también en el CI) falla si una propiedad queda fuera del catálogo o si el
+  catálogo cambia sin regenerarlo (EVALUACION §11.2, punto 2; Fase E, E3).
+- `Validacion\CatalogoCampos` e `InfoCampo`: de un ID del MT o de un elemento a la clase, la propiedad y el setter que
+  lo informan. `CatalogoCampos::porId('E701')`, `porElemento('dCodInt', 'gCamItem')`, `ocurrenciasElemento()`,
+  `buscar('código interno')` (sin distinguir mayúsculas ni acentos), `todos()` y `excepcionesDeNombres()` devuelven
+  `InfoCampo`, inmutable y con getters (`getClase()`, `getSetter()`, `getMetodoBuilder()`, `cita()`…). El padre de
+  `porElemento()` puede ser el elemento que lo contiene, su tipo del XSD o la clase; sin padre, si el nombre se repite
+  (`dNumTim` en `gTimb` y en `rGeVeInu`, `Id` en nueve lugares, `dCodInt` en dos grupos) devuelve `null`, nunca el
+  campo de otro contexto (Fase E, E3).
 
 ### Cambiado
 
@@ -42,6 +63,12 @@ si se las engancha antes de enviar, es con una opción de `Config` que por defec
 - `src/Resources/codigos/README.md` ya no dice que el catálogo de eventos conserva códigos repetidos en 4313-4323:
   desde la NT-018 (ekuat-ia `dad0ee3`) no hay duplicados; GET022–GET030 pasaron a 4325-4335 y GET002 a 4336 (Fase E,
   E0). Los catálogos no cambian: siguen sincronizados con ekuat-ia `536d01d`.
+- Comentarios de 155 propiedades de `src/Core/Fields` (28 archivos), corregidos contra el XSD de producción y el MT:
+  140 pasan a la forma `// ID - longitud - ocurrencia - descripción` (los de `GCamSal`, `GGrupAdi`, `GGrupSup`,
+  `GVehNuevo` y las clases de eventos no la seguían) y 15 cambian la longitud: E713 `dDesPaisOrig` 4-50 (tipo
+  `tDesPais`), H003 `dDesTipDocAso` 7-22 ("Constancia Electrónica"), E732 `dDesAfecIVA` 6-37, los departamentos D112,
+  D220, E311 y E318 5-16 (el XSD admite `CHACO`), los países D203, E712, E911 y E988 2-3 (el XSD admite `NN`), E794
+  1-3, E801 1-20 y E503 y G057 1. Solo comentarios: el código y el XML no cambian (Fase E, E3).
 - La regla 1921 (E737, base exenta por ítem, NT-013) se declara con `regla()`, como las demás: el mensaje, el campo y
   el estado salen solo del catálogo (`validaciones-de.php`, donde 1921 figura desde ekuat-ia `dad0ee3`). **El texto
   del error no cambia**: desde 0.3.1 `reglaConMensaje()` ya prefería el del catálogo, que es igual al texto de respaldo

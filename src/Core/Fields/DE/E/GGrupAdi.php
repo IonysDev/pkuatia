@@ -14,13 +14,13 @@ use IonysDev\Pkuatia\Core\Exceptions\ValidacionException;
  */
 class GGrupAdi
 {
-    public ?string $dCiclo;     //E821 Ciclo
-    public ?DateTime $dFecIniC; //E822 Fecha de inicio de ciclo
-    public ?DateTime $dFecFinC; //E823 Fecha de fin de ciclo
-    public ?DateTime $dVencPag; //E824 Fecha de vencimiento de pago
-    public ?string $dContrato; //E825 Número de contrato
-    public ?string $dSalAnt;   //E826 Saldo anterior
-    public ?string $dCodConDncp; //E827 Código de contratación de la DNCP
+    public ?string $dCiclo;      // E821 - 1-15       - 0-1 - Ciclo
+    public ?DateTime $dFecIniC;  // E822 - 10         - 0-1 - Fecha de inicio de ciclo
+    public ?DateTime $dFecFinC;  // E823 - 10         - 0-1 - Fecha de fin de ciclo
+    public ?DateTime $dVencPag;  // E824 - 10         - 0-3 - Fecha de vencimiento de pago
+    public ?string $dContrato;   // E825 - 1-30       - 0-1 - Número de contrato
+    public ?string $dSalAnt;     // E826 - 1-15p(0-4) - 0-1 - Saldo anterior
+    public ?string $dCodConDncp; // E827 - 1-30       - 0-1 - Código de contratación de la DNCP
 
     /** @var list<DateTime> Ocurrencias de dVencPag después de la primera: hasta 3 en total (tgGrupAdi, DE_v150.xsd:829; Q-B9). */
     private array $dVencPagAdicionales = [];

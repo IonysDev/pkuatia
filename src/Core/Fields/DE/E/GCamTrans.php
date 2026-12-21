@@ -28,7 +28,7 @@ class GCamTrans extends BaseSifenField
     public int $dDVTrans;    // E984 - 1     - 0-1 - Dígito verificador del RUC del transportista (obligatorio si E981 = 1)
     public int $iTipIDTrans; // E985 - 1     - 0-1 - Tipo de documento de identidad del transportista
     public string $dNumIDTrans; // E987 - 1-20  - 0-1 - Número de documento de identidad del transportista
-    public string $cNacTrans;   // E988 - 3     - 0-1 - Nacionalidad del transportista
+    public string $cNacTrans;   // E988 - 2-3   - 0-1 - Nacionalidad del transportista
     public string $dNumIDChof;  // E990 - 1-20  - 1-1 - Número de documento de identidad del chofer (DE_v150.xsd:971)
     public string $dNomChof;    // E991 - 4-60  - 1-1 - Nombre y apellido del chofer
     public string $dDomFisc;    // E992 - 1-150 - 1-1 - Domicilio fiscal del transportista (DE_v150.xsd:973; el MT v150 lo listaba como opcional)

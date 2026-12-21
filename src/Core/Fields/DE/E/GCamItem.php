@@ -33,8 +33,8 @@ class GCamItem extends BaseSifenField
     public int $cUniMed;      // E709 - 1-5        - 1-1 - Unidad de medida
     public string $dDesUniMed;   // E710 - 1-10       - 1-1 - Descripción de la unidad de medida
     public string $dCantProSer;  // E711 - 1-10p(0-8) - 1-1 - Cantidad del producto y/o servicio (es un decimal BCMAth)
-    public string $cPaisOrig;    // E712 - 3          - 0-1 - Código del país de origen del producto
-    public ?string $dDesPaisOrig = null; // E713 - 4-30       - 0-1 - Descripción del país de origen del producto
+    public string $cPaisOrig;    // E712 - 2-3        - 0-1 - Código del país de origen del producto
+    public ?string $dDesPaisOrig = null; // E713 - 4-50       - 0-1 - Descripción del país de origen del producto
     public string $dInfItem;     // E714 - 1-500      - 0-1 - Información de interés  del emisor con respecto al item;
     public int $cRelMerc;     // E715 - 1          - 0-1 - Código de datos de relevancia de las  mercaderías
     public ?string $dDesRelMerc  = null; // E716 - 19-21      - 0-1 - Descripción del código de datos de relevancia de las mercaderías

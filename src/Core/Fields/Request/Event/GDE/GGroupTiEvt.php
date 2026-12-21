@@ -26,15 +26,15 @@ use IonysDev\Pkuatia\Core\Exceptions\ValidacionException;
 class GGroupTiEvt
 {
     // Eventos de Emisor
-    public RGeVeCan $rGeVeCan; // GEC001 - Raíz Gestión de Eventos Cancelación
-    public RGeVeInu $rGeVeInu; // GEI001 - Raiz Gestión de Eventos Inutilización
-    public RGeVeTr $rGeVeTr;  // GET001 - Raíz Gestión de Eventos por actualización de datos del transporte
+    public RGeVeCan $rGeVeCan; // GEC001 - G - 1-1 - Raíz Gestión de Eventos Cancelación
+    public RGeVeInu $rGeVeInu; // GEI001 - G - 1-1 - Raiz Gestión de Eventos Inutilización
+    public RGeVeTr $rGeVeTr;   // GET001 - G - 1-1 - Raíz Gestión de Eventos por actualización de datos del transporte
 
     // Eventos de Receptor
-    public RGeVeNotRec $rGeVeNotRec;  // GEN001 - Raíz Gestión de Eventos Notificación – Recepción DE o DTE
-    public RGeVeConf $rGeVeConf;    // GCO001 - Raiz Gestión de Eventos Conformidad
-    public RGeVeDisconf $rGeVeDisconf; // GDI001 - Raiz Gestión de Eventos Disconformidad
-    public RGeVeDescon $rGeVeDescon;  // GED001 - Raiz Gestión de Eventos Desconocimiento
+    public RGeVeNotRec $rGeVeNotRec;   // GEN001 - G - 1-1 - Raíz Gestión de Eventos Notificación – Recepción DE o DTE
+    public RGeVeConf $rGeVeConf;       // GCO001 - G - 1-1 - Raiz Gestión de Eventos Conformidad
+    public RGeVeDisconf $rGeVeDisconf; // GDI001 - G - 1-1 - Raiz Gestión de Eventos Disconformidad
+    public RGeVeDescon $rGeVeDescon;   // GED001 - G - 1-1 - Raiz Gestión de Eventos Desconocimiento
 
     // Eventos Automáticos
     public RGeVeRetAce $rGeVeRetAce;  // GER001  - Raíz Gestión de Eventos de retención
@@ -49,7 +49,7 @@ class GGroupTiEvt
     // La clase es RGEveNom (como el elemento rGEveNom de Evento_v150.xsd:379). Hasta 0.2.0 se declaraba "RGeVeNom":
     // PHP no distingue mayúsculas, pero el autoload PSR-4 en un sistema de archivos que sí distingue (Linux) no
     // encontraba RGeVeNom.php (PK-27). La propiedad conserva su nombre.
-    public RGEveNom $rGeVeNom;     // GENFE001 - Raíz Gestión de Eventos de Nominación
+    public RGEveNom $rGeVeNom; // GENFE001 - G - 1-1 - Raíz Gestión de Eventos de Nominación
 
     ///////////////////////////////////////////////////////////////////////
     // Setters

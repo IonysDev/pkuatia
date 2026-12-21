@@ -35,14 +35,14 @@ class GCamAE
     public string $dDirVen;     // E308 - 1-255 - 1-1 - Dirección del vendedor (calle principal)
     public int $dNumCasVen;  // E309 - 1-6   - 1-1 - Número de casa del vendedor
     public int $cDepVen;     // E310 - 1-2   - 1-1 - Código de departamento del vendedor
-    public string $dDesDepVen;  // E311 - 6-16  - 1-1 - Descripción del departamento del vendedor
+    public string $dDesDepVen;  // E311 - 5-16  - 1-1 - Descripción del departamento del vendedor
     public int $cDisVen;    // E312 - 1-4   - 0-1 - Código de distrito del vendedor
     public string $dDesDisVen;  // E313 - 1-30  - 0-1 - Descripción del distrito del vendedor
     public int $cCiuVen;     // E314 - 1-5   - 1-1 - Código de ciudad del vendedor
     public string $dDesCiuVen;  // E315 - 1-30  - 1-1 - Descripción de la ciudad del vendedor
     public string $dDirProv;    // E316 - 1-255 - 1-1 - Lugar donde se realiza la transacción (dirección en el lugar de la operación)
     public int $cDepProv;    // E317 - 1-2   - 1-1 - Código de departamento del lugar de la transacción
-    public string $dDesDepProv; // E318 - 6-16  - 1-1 - Descripción del departamento del lugar de la transacción
+    public string $dDesDepProv; // E318 - 5-16  - 1-1 - Descripción del departamento del lugar de la transacción
     public int $cDisProv;    // E319 - 1-4   - 0-1 - Código de distrito del lugar de la transacción
     public string $dDesDisProv; // E320 - 1-30  - 0-1 - Descripción del distrito del lugar de la transacción
     public int $cCiuProv;    // E321 - 1-5   - 1-1 - Código de ciudad del lugar de la transacción

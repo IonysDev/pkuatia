@@ -21,7 +21,7 @@ class GGrupEner
 {
     public string $dNroMed; // E792 - 1-50   - 0-1 - Número de medidor
     public int $dActiv;  // E793 - 2      - 0-1 - Código de actividad
-    public string $dCateg;  // E794 - 3      - 0-1 - Código de categoría
+    public string $dCateg;  // E794 - 1-3    - 0-1 - Código de categoría
     public string $dLecAnt; // E795 - 1-11p2 - 0-1 - Lectura anterior (decimal BCMath)
     public string $dLecAct; // E796 - 1-11p2 - 0-1 - Lectura actual (decimal BCMath)
     public string $dConKwh; // E797 - 1-11p2 - 0-1 - Consumo en Kwh (decimal BCMath) - Corresponde a  la diferencia  entre E796-E795

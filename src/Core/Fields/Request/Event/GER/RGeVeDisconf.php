@@ -13,9 +13,9 @@ use IonysDev\Pkuatia\Core\Exceptions\ValidacionException;
  */
 class RGeVeDisconf
 {
-    // ID - DESCRIPCION- LONGITUD - OCURRENCIA
-    public string $Id;     // GDI002 CDC del DTE - 44 - 1-1
-    public string $mOtEve; // GDI004 Motivo del Evento - 5-500 - 1-1
+    // ID - Longitud - Ocurrencia - Descripción
+    public string $Id;     // GDI002 - 44    - 1-1 - CDC del DTE
+    public string $mOtEve; // GDI004 - 5-500 - 1-1 - Motivo del Evento
 
     ///////////////////////////////////////////////////////////////////////
     //SETTERS

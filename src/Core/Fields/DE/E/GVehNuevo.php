@@ -15,25 +15,25 @@ use IonysDev\Pkuatia\Core\Exceptions\ValidacionException;
  */
 class GVehNuevo extends BaseSifenField
 {
-    public ?int $iTipOpVN; // E771 iTipOpVN Tipo de operación de venta de vehículos
-    public ?string $dDesTipOpVN; // E772 Descripción del tipo de operación de venta de vehículos
-    public ?string $dChasis; /// E773 Chasis del vehículo;
-    public ?string $dColor; // E774 Color del vehículo
-    public ?int $dPotencia; ///E775 Potencia del motor (CV)
-    public ?int $dCapMot; ///E776 Capacidad del motor
+    public ?int $iTipOpVN;       // E771 - 1     - 0-1 - Tipo de operación de venta de vehículos
+    public ?string $dDesTipOpVN; // E772 - 16-30 - 0-1 - Descripción del tipo de operación de venta de vehículos
+    public ?string $dChasis;     // E773 - 17    - 0-1 - Chasis del vehículo
+    public ?string $dColor;      // E774 - 1-10  - 0-1 - Color del vehículo
+    public ?int $dPotencia;      // E775 - 1-4   - 0-1 - Potencia del motor (CV)
+    public ?int $dCapMot;        // E776 - 1-4   - 0-1 - Capacidad del motor
     /** @deprecated 0.2.1 Parte entera del peso neto (E777 admite 4 decimales): usar getDPNetDecimal(). */
-    public ?int $dPNet; ///E777 Peso Neto
+    public ?int $dPNet; // E777 - 1-6p(0-4) - 0-1 - Peso Neto
     /** @deprecated 0.2.1 Parte entera del peso bruto (E778 admite 4 decimales): usar getDPBrutoDecimal(). */
-    public ?int $dPBruto; ///E778 Peso Bruto
-    public ?int $iTipCom; ///E779 Tipo de combustible
-    public ?string $dDesTipCom; ///E780 Descripción del tipo de combustible
-    public string $dNroMotor; ///E781 Numero de Motor
+    public ?int $dPBruto;       // E778 - 1-6p(0-4) - 0-1 - Peso Bruto
+    public ?int $iTipCom;       // E779 - 1         - 0-1 - Tipo de combustible
+    public ?string $dDesTipCom; // E780 - 3-20      - 0-1 - Descripción del tipo de combustible
+    public string $dNroMotor;   // E781 - 1-21      - 0-1 - Numero de Motor
     /** @deprecated 0.2.1 Parte entera de la capacidad de tracción (E782 admite 4 decimales): usar getDCapTraccDecimal(). */
-    public ?int $dCapTracc; ///E782 Capacidad máxima de  tracción
-    public ?int $dAnoFab; ///E783 Año de fabricación
-    public string $cTipVeh; ///E784 Tipo de vehículo
-    public ?int $dCapac; ///E785 Capacidad máxima de pasajeros
-    public string $dCilin; ///E786  Cilindradas del motor
+    public ?int $dCapTracc; // E782 - 1-6p(0-4) - 0-1 - Capacidad máxima de tracción
+    public ?int $dAnoFab;   // E783 - 4         - 0-1 - Año de fabricación
+    public string $cTipVeh; // E784 - 4-10      - 0-1 - Tipo de vehículo
+    public ?int $dCapac;    // E785 - 1-3       - 0-1 - Capacidad máxima de pasajeros
+    public string $dCilin;  // E786 - 4         - 0-1 - Cilindradas del motor
 
     // Q-B12 (0.2.1): valor exacto de las medidas tMontoBase6, con sus decimales. Las propiedades enteras de arriba guardan
     // la parte entera, como hasta 0.2.0.
