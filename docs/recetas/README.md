@@ -57,6 +57,40 @@ El docblock de cada receta dice con qué captura responde. Algunas respuestas so
 de ese tipo de documento o evento: las notas de crédito y débito, y los eventos salvo la cancelación. El
 `rRetEnviDe` y el `rRetEnviEventoDe` tienen el mismo formato para todos.
 
+## En el README
+
+Los ejemplos del [README](../../README.md) salen de estas recetas: el README no tiene código propio de los casos de uso
+que una receta cubre. En el README, el bloque de código PHP que sigue a una línea
+
+```text
+<!-- receta: docs/recetas/NN-nombre.php -->
+```
+
+es el código de esa receta, y lo escribe `tools/sincronizar-readme.php`:
+
+- **Sin marcas de fragmento**, toda la región entre `// receta:inicio` y `// receta:fin`. Así se muestran la factura al
+  contado (01), los eventos (10–18) y las consultas (19 y 20).
+- **Con marcas**, solo lo que está entre cada `// readme:inicio` y su `// readme:fin`, en orden. Así el README muestra,
+  para cada tipo de documento, solo lo que cambia respecto de la factura al contado. Una línea `// …` ocupa el lugar del
+  código que se omite (entre dos fragmentos y, si queda código antes del primero o después del último, también al
+  principio o al final), con la sangría del fragmento que sigue. Antes van los `use` de la región que los fragmentos
+  nombran.
+
+Las marcas `// readme:…` son comentarios de una línea, siempre dentro de la región: la receta corre igual y su región
+sigue siendo una sola. `RecetasTest` controla que alternen empezando por la de inicio, que ningún fragmento quede vacío
+y que no tengan `use` adentro.
+
+Después de editar una receta que el README muestra:
+
+```bash
+php tools/sincronizar-readme.php              # copia los fragmentos al README
+php tools/sincronizar-readme.php --comprobar  # solo compara: sale con 1 si algún bloque no coincide
+```
+
+`tests/Unit/Documentacion/ReadmeDocTest.php` falla si el README no está sincronizado. También falla si un bloque PHP no
+compila o nombra una clase, un método o una propiedad que no existe, o si un enlace lleva a un archivo o a una sección
+que no existe.
+
 ## Agregar una receta
 
 1. Copiá una receta parecida a `NN-nombre.php`.
@@ -65,5 +99,8 @@ de ese tipo de documento o evento: las notas de crédito y débito, y los evento
 3. Dentro de la región no uses nada de `tests/Support` ni del arranque.
 4. Agregala con su línea de resultado en `RecetasTest::recetas()`. El test falla si una receta de la carpeta no tiene
    su caso.
+5. Si va en el README, marcá en la región los fragmentos que tiene que mostrar (o ninguno, para mostrarla completa).
+   En el README, agregá la línea `<!-- receta: docs/recetas/NN-nombre.php -->`, un bloque de código PHP vacío debajo
+   y un enlace a la receta. Después corré `php tools/sincronizar-readme.php`.
 
 Si escribe archivos, que sea en `sys_get_temp_dir()`: los `*.xml` están ignorados en el repositorio.

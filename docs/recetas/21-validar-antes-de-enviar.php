@@ -96,6 +96,7 @@ $factura->addItem(
 $factura->calcTotSub(0);
 $factura->addPago(PaConEIniTiPago::Efectivo, '100000', 'PYG');
 
+// readme:inicio
 // 1. Reglas del Manual Técnico verificables sin red, sobre el documento armado.
 $reglas = $factura->validarReglas();
 foreach ($reglas->getErrores() as $error) {
@@ -125,6 +126,7 @@ $rGesEve->setREve($evento);
 
 $reglasEvento = Sifen::ValidarEvento($rGesEve);
 $codigos = array_map(fn ($error) => "{$error->codigoSifen} en {$error->campoMT}", $reglasEvento->getErrores());
+// readme:fin
 
 echo 'DE: ' . count($reglas->getErrores()) . ' errores de reglas, XSD ' . ($xsd->esValido() ? 'válido' : 'inválido')
     . '; cancelación: ' . implode(', ', $codigos) . "\n";

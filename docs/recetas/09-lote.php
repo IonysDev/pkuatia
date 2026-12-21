@@ -34,8 +34,10 @@ use IonysDev\Pkuatia\Sifen;
 
 $ahora = new \DateTime('now', new \DateTimeZone('America/Asuncion'));
 
+// readme:inicio
 // Hasta 50 rDE firmados, del mismo tipo de documento y del mismo RUC emisor, sin CDC repetidos.
 $facturaFirmada = function (int $numero, string $precio) use ($ahora): string {
+    // readme:fin
     $factura = new Factura(CamCondOpe::Contado);
     $factura->setTimbrado(numTimb: 12345678, fechaInicio: new \DateTime('2024-01-01'), numEst: 1, numExp: 1, numDoc: $numero);
     $factura->setFechaEmision($ahora);
@@ -95,6 +97,7 @@ $facturaFirmada = function (int $numero, string $precio) use ($ahora): string {
     );
     $factura->calcTotSub(0);
     $factura->addPago(PaConEIniTiPago::Efectivo, $precio, 'PYG');
+    // readme:inicio
     return Sifen::FirmarDE($factura->facturaToRDE(), $ahora);
 };
 
@@ -117,4 +120,5 @@ $documentos = $resultado->getDocumentos();
 $aprobados = count(array_filter($documentos, fn ($documento) => $documento->esAprobado()));
 echo "{$recepcion->getCodigo()} lote encolado; {$resultado->getCodigo()} a los $segundosEsperados s: "
     . "$aprobados de " . count($documentos) . " aprobados\n";
+// readme:fin
 // receta:fin

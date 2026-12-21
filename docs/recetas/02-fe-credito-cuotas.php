@@ -30,7 +30,9 @@ use IonysDev\Pkuatia\Sifen;
 
 $ahora = new \DateTime('now', new \DateTimeZone('America/Asuncion'));
 
+// readme:inicio
 $factura = new Factura(CamCondOpe::Credito);
+// readme:fin
 $factura->setTimbrado(numTimb: 12345678, fechaInicio: new \DateTime('2024-01-01'), numEst: 1, numExp: 1, numDoc: 2);
 $factura->setFechaEmision($ahora);
 $factura->setEmisor(
@@ -52,6 +54,7 @@ $factura->setEmisor(
     nombreSucursal: null
 );
 $factura->addEmisorActividadEconomica(47190, 'Comercio al por menor');
+// readme:inicio
 $factura->setReceptor(
     nombre: 'Juan Perez',
     esContribuyente: false,
@@ -73,6 +76,7 @@ $factura->setReceptor(
     email: null,
     codigoDeCliente: null
 );
+// readme:fin
 $factura->setTipoDeTransaccion(OpeComTipTrans::VentaMercaderia);
 $factura->setIndicadorPresencia(CamFEIndPres::Presencial);
 $factura->addItem(
@@ -87,6 +91,7 @@ $factura->addItem(
     proporcionGravadaIVA: '100',
     tasaDeIVA: CamIVATasaIVA::IVA10
 );
+// readme:inicio
 $factura->calcTotSub(0);
 
 // Las cuotas suman el total de la operación (150 000); sin entrega inicial no hace falta informar un pago (E605a).
@@ -96,6 +101,7 @@ $factura->setOperacionCreditoEnCuotas(
 );
 
 $respuesta = Sifen::EnviarDE(Sifen::FirmarDE($factura->facturaToRDE(), $ahora));
+// readme:fin
 
 echo $respuesta->getCodigo() . ' ' . $respuesta->getEstado()?->value . " (2 cuotas)\n";
 // receta:fin

@@ -29,6 +29,7 @@ use IonysDev\Pkuatia\Core\DocumentosElectronicos\NotaDeRemision;
 use IonysDev\Pkuatia\Sifen;
 
 $ahora = new \DateTime('now', new \DateTimeZone('America/Asuncion'));
+// readme:inicio
 $inicioTraslado = (clone $ahora)->modify('+1 day');
 $finTraslado = (clone $ahora)->modify('+2 days');
 $cdcFactura = '01800000005001001000000122026011517391544290'; // factura de la venta que origina el traslado
@@ -41,6 +42,7 @@ $remision = new NotaDeRemision(
     responsableFlete: GTranspRespFlete::EmisorFactura,
     fechaInicioTraslado: $inicioTraslado
 );
+// readme:fin
 $remision->setTimbrado(numTimb: 12345678, fechaInicio: new \DateTime('2024-01-01'), numEst: 1, numExp: 1, numDoc: 20);
 $remision->setFechaEmision($ahora);
 $remision->setEmisor(
@@ -84,6 +86,7 @@ $remision->setReceptor(
     email: null,
     codigoDeCliente: null
 );
+// readme:inicio
 $remision->setInfoDeInteresFiscal('Mercaderias sin cadena de frio ni carga peligrosa');
 $remision->setKilometrosRecorrido(25);
 $remision->setTransporteFechasTraslado($inicioTraslado, $finTraslado);
@@ -123,6 +126,7 @@ $remision->addItem(codigo: 'PROD001', descripcion: 'Producto a trasladar', codUn
 $remision->addDocumentoElectronicoAsociado($cdcFactura);
 
 $respuesta = Sifen::EnviarDE(Sifen::FirmarDE($remision->notaDeRemisionToRDE(), $ahora));
+// readme:fin
 
 echo $respuesta->getCodigo() . ' ' . $respuesta->getEstado()?->value . "\n";
 // receta:fin

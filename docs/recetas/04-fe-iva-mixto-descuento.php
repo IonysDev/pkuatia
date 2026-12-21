@@ -73,6 +73,7 @@ $factura->setReceptor(
     email: null,
     codigoDeCliente: null
 );
+// readme:inicio
 $factura->setTipoDeTransaccion(OpeComTipTrans::MixtoMercaderiaServicios);
 $factura->setIndicadorPresencia(CamFEIndPres::Presencial);
 
@@ -120,6 +121,7 @@ $factura->calcTotSub(0); // calcula subtotales por tasa, descuentos e IVA con el
 
 $total = $factura->gTotSub->getDTotGralOpe(); // 50 000 + 42 000 + 100 000
 $factura->addPago(PaConEIniTiPago::Efectivo, $total, 'PYG');
+// readme:fin
 
 $respuesta = Sifen::EnviarDE(Sifen::FirmarDE($factura->facturaToRDE(), $ahora));
 

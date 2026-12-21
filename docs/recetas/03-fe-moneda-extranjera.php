@@ -77,6 +77,7 @@ $factura->setReceptor(
 $factura->setTipoDeTransaccion(OpeComTipTrans::VentaMercaderia);
 $factura->setIndicadorPresencia(CamFEIndPres::Electronica);
 
+// readme:inicio
 // Moneda de la operación y tipo de cambio global (un solo tipo de cambio para todo el documento).
 $factura->setMoneda('USD');
 $factura->setCondicionTipoDeCambio(OpeComCondTipCam::Global);
@@ -101,6 +102,7 @@ $total = $factura->gTotSub->getDTotGralOpe();
 $factura->addPago(PaConEIniTiPago::Efectivo, $total, 'USD', '7300');
 
 $respuesta = Sifen::EnviarDE(Sifen::FirmarDE($factura->facturaToRDE(), $ahora));
+// readme:fin
 
 echo $respuesta->getCodigo() . ' ' . $respuesta->getEstado()?->value . " (USD $total)\n";
 // receta:fin

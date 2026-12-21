@@ -95,6 +95,7 @@ $factura->addItem(
 $factura->calcTotSub(0);
 $factura->addPago(PaConEIniTiPago::Efectivo, '100000', 'PYG');
 
+// readme:inicio
 $respuesta = Sifen::EnviarDE(Sifen::FirmarDE($factura->facturaToRDE(), $ahora));
 
 if ($respuesta->esRechazado()) {
@@ -111,4 +112,5 @@ if ($respuesta->esRechazado()) {
         echo "$linea\n"; // el texto del SIFEN, en $motivo->getMensaje()
     }
 }
+// readme:fin
 // receta:fin

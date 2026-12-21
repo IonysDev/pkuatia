@@ -27,9 +27,11 @@ use IonysDev\Pkuatia\Core\DocumentosElectronicos\NotaDeCredito;
 use IonysDev\Pkuatia\Sifen;
 
 $ahora = new \DateTime('now', new \DateTimeZone('America/Asuncion'));
+// readme:inicio
 $cdcFactura = '01800000005001001000000122026011517391544290'; // CDC de la factura aprobada que se corrige
 
 $nota = new NotaDeCredito(MotEmi::Devolucion);
+// readme:fin
 $nota->setTimbrado(numTimb: 12345678, fechaInicio: new \DateTime('2024-01-01'), numEst: 1, numExp: 1, numDoc: 10);
 $nota->setFechaEmision($ahora);
 $nota->setEmisor(
@@ -84,10 +86,12 @@ $nota->addItem(
     proporcionGravadaIVA: '100',
     tasaDeIVA: CamIVATasaIVA::IVA10
 );
+// readme:inicio
 $nota->calcTotSub(0);
 $nota->addDocumentoElectronicoAsociado($cdcFactura); // la NC y la ND llevan al menos un documento asociado
 
 $respuesta = Sifen::EnviarDE(Sifen::FirmarDE($nota->notaDeCreditoToRDE(), $ahora));
+// readme:fin
 
 echo $respuesta->getCodigo() . ' ' . $respuesta->getEstado()?->value . "\n";
 // receta:fin

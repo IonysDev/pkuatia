@@ -86,6 +86,44 @@ final class RecetasTest extends TestCase
         self::assertStringContainsString('echo ', $region, "$archivo: la región imprime su resultado.");
     }
 
+    /**
+     * Los fragmentos que el README muestra (E7, tools/sincronizar-readme.php): líneas "// readme:inicio" y
+     * "// readme:fin" que alternan dentro de la región, empezando por la de inicio, sin fragmentos vacíos ni `use`
+     * adentro (el README agrega los `use` que el fragmento nombra). Una receta sin marcas se muestra completa.
+     */
+    #[DataProvider('recetas')]
+    public function testLosFragmentosDelReadmeEstanBienFormados(string $archivo): void
+    {
+        $lineas = explode("\n", str_replace("\r\n", "\n", (string) file_get_contents(self::DIR . '/' . $archivo)));
+        $dentroDeLaRegion = false;
+        $fragmento = null;
+        foreach ($lineas as $n => $linea) {
+            $marca = trim($linea);
+            $donde = "$archivo:" . ($n + 1);
+            if ($marca === '// receta:inicio' || $marca === '// receta:fin') {
+                $dentroDeLaRegion = $marca === '// receta:inicio';
+                self::assertNull($fragmento, "$donde: un fragmento del README no puede cruzar el borde de la región.");
+                continue;
+            }
+            if (str_contains($linea, 'readme:') && $marca !== '// readme:inicio' && $marca !== '// readme:fin') {
+                self::assertStringNotContainsString('// readme:', $linea, "$donde: la marca de fragmento va sola en su línea.");
+            }
+            if ($marca === '// readme:inicio') {
+                self::assertTrue($dentroDeLaRegion, "$donde: el fragmento empieza fuera de la región.");
+                self::assertNull($fragmento, "$donde: el fragmento anterior no se cerró.");
+                $fragmento = [];
+            } elseif ($marca === '// readme:fin') {
+                self::assertNotNull($fragmento, "$donde: \"// readme:fin\" sin su inicio.");
+                self::assertNotSame([], array_filter($fragmento, fn (string $l) => trim($l) !== ''), "$donde: fragmento vacío.");
+                $fragmento = null;
+            } elseif ($fragmento !== null) {
+                self::assertDoesNotMatchRegularExpression('/^use\s/', $marca, "$donde: un fragmento no lleva `use`.");
+                $fragmento[] = $linea;
+            }
+        }
+        self::assertNull($fragmento, "$archivo: el último fragmento no se cierra.");
+    }
+
     public function testCadaRecetaDeLaCarpetaTieneSuCaso(): void
     {
         $archivos = array_map('basename', (array) glob(self::DIR . '/[0-9][0-9]-*.php'));

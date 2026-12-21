@@ -30,7 +30,9 @@ use IonysDev\Pkuatia\Sifen;
 
 $ahora = new \DateTime('now', new \DateTimeZone('America/Asuncion'));
 
+// readme:inicio
 $autofactura = new Autofactura(CamCondOpe::Contado);
+// readme:fin
 $autofactura->setTimbrado(numTimb: 12345678, fechaInicio: new \DateTime('2024-01-01'), numEst: 1, numExp: 1, numDoc: 30);
 $autofactura->setFechaEmision($ahora);
 $autofactura->setEmisor(
@@ -52,6 +54,7 @@ $autofactura->setEmisor(
     nombreSucursal: null
 );
 $autofactura->addEmisorActividadEconomica(47190, 'Comercio al por menor');
+// readme:inicio
 // En la autofactura el receptor es el propio emisor (D206e) y la operación es B2C (D202a).
 $autofactura->setReceptor(
     nombre: 'Empresa Emisora de Ejemplo SA',
@@ -106,6 +109,7 @@ $autofactura->addPago(PaConEIniTiPago::Efectivo, $autofactura->gTotSub->getDTotG
 $autofactura->addConstanciaDeNoSerContribuyente(12345678901, 'A1B2C3D4');
 
 $respuesta = Sifen::EnviarDE(Sifen::FirmarDE($autofactura->autofacturaToRDE(), $ahora));
+// readme:fin
 
 echo $respuesta->getCodigo() . ' ' . $respuesta->getEstado()?->value . "\n";
 // receta:fin

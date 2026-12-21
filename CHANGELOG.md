@@ -114,8 +114,32 @@ si se las engancha antes de enviar, es con una opción de `Config` que por defec
   Corren sin red con un arranque común (certificado autofirmado y capturas anonimizadas del SIFEN) y
   `tests/Unit/Recetas` las ejecuta en el CI, que también les pasa lint, php-cs-fixer y PHPStan. Se versionan, pero no
   viajan en el paquete (Fase E, E6).
+- `tools/sincronizar-readme.php` (lógica en `tools/SincronizadorReadme.php`): copia al README el código de las recetas
+  (Q-E5 = A: las recetas son la fuente única de sus ejemplos). El bloque de código PHP que sigue a una línea
+  `<!-- receta: docs/recetas/NN-nombre.php -->` es la región completa de la receta o, si la receta marca fragmentos
+  entre `// readme:inicio` y `// readme:fin` (comentarios dentro de la región, que no cambian lo que la receta
+  imprime), solo esos fragmentos, unidos por `// …` y precedidos de los `use` que nombran. Con `--comprobar` no
+  escribe: lista los bloques que no coinciden y sale con 1. Diez recetas (02–09, 21 y 22) marcan fragmentos y
+  `RecetasTest` controla que estén bien formados. El mecanismo está en `docs/recetas/README.md` (Fase E, E7).
+- `tests/Unit/Documentacion/ReadmeDocTest.php`, que corre en el CI: el README falla si un bloque marcado no es igual a
+  su receta, si un bloque PHP no compila (`php -l`, sin avisos) o nombra una clase, un método, una propiedad, una
+  constante o una función que no existe, si el JSON de configuración tiene una clave que no es de `Config`, si un
+  comando de consola nombra un comando de `pkuatia`, un script de Composer o un archivo que no existe, si el código en
+  línea del texto nombra un método o una opción que no existe, o si un enlace lleva a un archivo o a una sección que no
+  existe. Los tipos de los objetos se infieren sin ejecutar el código (`tests/Support/VerificadorNombresPhp`, con
+  `DocumentoMarkdown`; E8 los reusa para `AGENTS.md`) (Fase E, E7).
 
 ### Cambiado
+
+- README reescrito por caso de uso (Fase E, E7; Q-E5): instalación, configuración, primer documento (la factura al
+  contado completa), otros tipos de documento (crédito en cuotas, moneda extranjera, IVA mixto con descuento, NC, ND,
+  NR y AF, cada uno con solo lo que cambia y un enlace a la receta completa), un apartado por evento, lote,
+  consultas, validar, verificar y leer errores (con los eventos), línea de comandos, para agentes de IA (catálogos y
+  CLI), producción, pruebas, tipos soportados y estructura del proyecto (con `bin/`, `tools/` y `docs/recetas/`).
+  Todos los ejemplos de casos de uso salen de las recetas y se controlan en el CI; los demás bloques también compilan
+  y nombran solo lo que existe. Sale la sección "Próximamente", sale la línea vieja de "Pruebas" (PHP 8.1 a 8.3) y las
+  "Notas importantes" se reparten en la sección de cada tema; ninguna recomendación vigente se pierde. Los ejemplos ya
+  no hacen `use DateTime;` en el espacio global (PHP avisa que no tiene efecto): usan `\DateTime`.
 
 - Las cabeceras de `elementos-de.php`, `respuestas-ws.php`, `validaciones-de.php` y `validaciones-evento.php` citan
   ekuat-ia `536d01d` (decían `dad0ee3`): se regeneraron junto con el catálogo de eventos y su contenido no cambia
