@@ -1,0 +1,9 @@
+Código 4301 · GET004a — rechazo
+  Mensaje:  Código del departamento del local de la entrega requerido para el motivo Cambio del local de la entrega
+  Regla:    Cuando GET003=1, es obligatorio informar el código del departamento del local de la entrega (GET004)
+  Grupo:    11.6.7 — Validaciones para el Evento por Actualización de Datos: Datos del Transporte (códigos 4300–4323)
+  Campo:    GET004 (cDepEnt)
+  Método:   RGeVeTr::setCDepEnt()
+  Sin red:  lo comprueba pkuatia validar
+  Catálogo: validaciones de eventos (MT §11.6); fuente: eventos-respuesta.md:333
+  Vigente:  sí

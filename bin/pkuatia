@@ -1,0 +1,38 @@
+#!/usr/bin/env php
+<?php
+
+/*
+ * PKuatia: herramienta de línea de comandos (validar, verificar-firma, inspeccionar, campo, codigo, version, ayuda).
+ * La lógica está en IonysDev\Pkuatia\Cli\Aplicacion; este archivo solo carga el autoload de Composer y la ejecuta.
+ * Nuevo en 0.3.2 (Fase E, E5).
+ */
+
+if (PHP_SAPI !== 'cli' && PHP_SAPI !== 'phpdbg') {
+    fwrite(STDERR, "pkuatia: se ejecuta desde la línea de comandos.\n");
+    exit(2);
+}
+
+// El autoload de esta copia de PKuatia (clonada o en desarrollo) y, si no, el del proyecto que la instaló con Composer
+// (vendor/bin/pkuatia: Composer 2.2+ define $_composer_autoload_path; si no, vendor/ionysdev/pkuatia/bin/../../../autoload.php).
+$autoloads = [
+    __DIR__ . '/../vendor/autoload.php',
+    $GLOBALS['_composer_autoload_path'] ?? null,
+    __DIR__ . '/../../../autoload.php',
+];
+$cargado = false;
+foreach ($autoloads as $autoload) {
+    if (is_string($autoload) && is_file($autoload)) {
+        require $autoload;
+        $cargado = true;
+        break;
+    }
+}
+if (!$cargado) {
+    fwrite(STDERR, "pkuatia: no se encontró vendor/autoload.php; instalar las dependencias con composer install.\n");
+    exit(2);
+}
+
+// Los avisos de PHP van a la salida de errores: la salida estándar queda para el resultado (texto o JSON).
+ini_set('display_errors', 'stderr');
+
+exit((new IonysDev\Pkuatia\Cli\Aplicacion())->ejecutar(array_slice($_SERVER['argv'] ?? [], 1)));

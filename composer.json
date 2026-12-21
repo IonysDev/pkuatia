@@ -30,6 +30,9 @@
             "IonysDev\\Pkuatia\\Tests\\": "tests/"
         }
     },
+    "bin": [
+        "bin/pkuatia"
+    ],
     "scripts": {
         "test": "phpunit",
         "phpstan": "phpstan analyse --memory-limit=1G",

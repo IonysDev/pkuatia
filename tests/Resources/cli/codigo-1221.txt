@@ -1,0 +1,8 @@
+Código 1221 · D032 — rechazo
+  Mensaje:  Descripción de la obligación afectada no corresponde al código informado
+  Regla:    Descripción de la obligación afectada no coincidente con lo informado en el campo D031
+  Grupo:    D1. Campos inherentes a la operación comercial (D010–D099) — Códigos 1200–1249
+  Campo:    D032 (dDesOblAfe)
+  Método:   addObligacionAfectada()
+  Catálogo: validaciones del DE (MT §12.4); fuente: errores-validacion.md:80
+  Vigente:  sí

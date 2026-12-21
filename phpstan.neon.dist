@@ -11,6 +11,8 @@ parameters:
     phpVersion: 80100
     paths:
         - src
+        # La CLI (Fase E, E5): un archivo sin extensión .php, por eso se nombra el archivo y no la carpeta bin.
+        - bin/pkuatia
 
 includes:
     - phpstan-baseline.neon

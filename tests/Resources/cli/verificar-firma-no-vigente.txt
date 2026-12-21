@@ -1,0 +1,23 @@
+Archivo: (entrada estándar)
+Documento: rDE (Factura electrónica, CDC 01800000005001001000000122026011511234567891)
+Firmas: 1
+
+Firma 1 (referencia #01800000005001001000000122026011511234567891): inválida
+  Digest: correcto
+  SignatureValue: correcto
+  Estándar del SIFEN: cumple
+  Fecha de firma: <fecha-hora>
+  Certificado: C=PY, CN=PKuatia Unit Test, ST=Some-State, O=Internet Widgits Pty Ltd
+    Emisor: C=PY, CN=PKuatia Unit Test, ST=Some-State, O=Internet Widgits Pty Ltd
+    RUC: —
+    Número de serie: 0
+    Vigencia: <fecha-hora> a <fecha-hora>
+    Vigente al firmar: no
+  Algoritmos: firma rsa-sha256 · digest sha256 · canonicalización xml-exc-c14n · transforms enveloped-signature, xml-exc-c14n
+
+Errores (1):
+  1. 2450 · I002 · dFecFirma (firma)
+     El certificado de la firma 1 no estaba vigente al firmar (dFecFirma <fecha-hora>; válido del <fecha> al <fecha>).
+     Valor: <fecha-hora>
+
+Resultado: firma inválida (1 error).

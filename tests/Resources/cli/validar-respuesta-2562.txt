@@ -1,0 +1,12 @@
+Archivo: (entrada estándar)
+Documento: respuesta del SIFEN (rRetEnviDe: recepción de un DE)
+Controles: resultado informado por el SIFEN
+
+Errores (1):
+  1. 2562 · E304 · iTipIDVen (respuesta)
+     TEST - El vendedor no debe ser contribuyente
+     Ruta: DE 04800000005001001000011722026101118274710156
+     Método: Autofactura::setDatosVendedor() / setTipoDocumentoIdentidadVendedor()
+     Sugerencia: Regla del MT: Si E304=1 o 2 (cédula o pasaporte), el vendedor no debe ser contribuyente activo. Homologado 11/10/2026 (06-ejemplos/respuestas-ws/2026-10-11/05-*): el SIFEN cruza el número de documento del vendedor (E306 dNumIDVen) con el registro de RUC; una cédula que corresponde a un RUC registrado se rechaza
+
+Resultado: rechazado (1 error).

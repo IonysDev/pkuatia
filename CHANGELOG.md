@@ -94,6 +94,21 @@ si se las engancha antes de enviar, es con una opción de `Config` que por defec
   Encendida, `RegistrarEvento()` y sus atajos (`CancelarDE()`, `InutilizarNumeros()`, `ConformarDE()`…) validan el
   sobre con `ValidadorEvento` antes de firmarlo y lanzan `DocumentoInvalidoException`, con el resultado adjunto, si hay
   errores; las advertencias y las no verificables no frenan el envío. Apagada, el envío no cambia (Fase E, E4).
+- Herramienta de línea de comandos `bin/pkuatia` (`vendor/bin/pkuatia` en un proyecto que instala la librería; `"bin"`
+  en `composer.json`), en PHP puro y sin dependencias nuevas (EVALUACION §11.2 punto 5, Q-C7, Q-E4). Comandos: `validar`
+  (rDE contra `siRecepDE_v150.xsd` y las reglas del DE; sobre de eventos contra `siRecepEvento_v150.xsd` y las reglas de
+  eventos, con las no verificables sin red aparte; respuesta del SIFEN, sus rechazos; también dentro del sobre SOAP de
+  `rEnviDe` o `rEnviEventoDe`), `verificar-firma`, `inspeccionar` (cada campo presente con su ID del MT y su valor; en
+  una respuesta, lo que lee PKuatia y la descripción de cada código), `campo` (por ID del MT, elemento o texto, sobre
+  `CatalogoCampos`), `codigo` (mensaje, regla del MT, campo y método de PKuatia, sobre `CatalogoValidaciones`),
+  `version` y `ayuda`. Cada error sale con el código del SIFEN, el campo del MT, el elemento, el método de PKuatia y la
+  sugerencia. Todos aceptan `--json`; los que leen un XML, `-` para la entrada estándar; `validar` acepta
+  `--ahora=<fecha>` como momento de referencia de las reglas de plazos y `campo`, `--padre=<elemento>`. Códigos de
+  salida: 0 sin errores, 1 errores de validación, rechazo o firma inválida, 2 uso incorrecto, archivo ilegible o nada
+  encontrado. No lee la configuración, el certificado ni la red: los XSD se cargan de `src/Resources/xsd` con
+  `LIBXML_NONET`. La lógica está en `IonysDev\Pkuatia\Cli` (`Aplicacion::ejecutar()`; las demás clases son `@internal`).
+  `bin/pkuatia` se guarda con LF (`.gitattributes`) y modo ejecutable, entra en el paquete y el CI le pasa `php -l`;
+  PHPStan también lo analiza (Fase E, E5).
 
 ### Cambiado
 

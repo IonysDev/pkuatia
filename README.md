@@ -17,6 +17,7 @@ Esta biblioteca permite generar, firmar, enviar y consultar Documentos Tributari
 - [Recomendaciones para Producción](#-recomendaciones-para-producción)
 - [Uso Básico](#-uso-básico)
 - [Validar, verificar y leer errores](#-validar-verificar-y-leer-errores)
+- [Línea de comandos](#-línea-de-comandos)
 - [Funcionalidades](#-funcionalidades)
 - [Tipos de Documentos Soportados](#-tipos-de-documentos-soportados)
 - [Ejemplos](#-ejemplos)
@@ -473,6 +474,32 @@ Para los eventos (`ValidarEvento`), estas 63 de las 88 validaciones del MT §11.
 4317 4318 4319 4320 4321 4322 4323 4324 4325 4326 4327 4328 4329 4330 4331 4332 4333 4334 4335
 ```
 
+## 💻 Línea de comandos
+
+Desde 0.3.2 la librería trae la herramienta `pkuatia`, para validar, inspeccionar y consultar los catálogos sin
+escribir código. Se instala con Composer junto con la librería (`vendor/bin/pkuatia`); en una copia del repositorio,
+`php bin/pkuatia`. No lee la configuración, el certificado ni la red: los XSD de producción se cargan de las copias
+locales.
+
+| Comando | Qué hace |
+|---------|----------|
+| `pkuatia validar <xml> [--ahora=<fecha>]` | Valida un rDE o un sobre de eventos contra el XSD de producción y las reglas del MT; en una respuesta del SIFEN, lista los rechazos. Cada error trae el código del SIFEN, el campo del MT, el elemento, el método de PKuatia y una sugerencia. |
+| `pkuatia verificar-firma <xml>` | Verifica la firma de un rDE o de cada evento de un sobre: digest, firma, algoritmos y certificado. |
+| `pkuatia inspeccionar <xml>` | Muestra los campos presentes con su ID del MT y su valor, o lo que dice una respuesta del SIFEN. |
+| `pkuatia campo <E701\|dCodInt\|texto>` | Busca un campo del MT: XSD, clase, setter, longitud, ocurrencia y validaciones (`--padre` elige el grupo). |
+| `pkuatia codigo <1221>` | Explica un código de respuesta del SIFEN: mensaje, regla del MT, campo y método de PKuatia. |
+| `pkuatia version`, `pkuatia ayuda [comando]` | Versión y ayuda (también `pkuatia <comando> --ayuda`). |
+
+Todos los comandos aceptan `--json` (salida para scripts y agentes) y los que leen un XML aceptan `-` en lugar del
+archivo para leer la entrada estándar. Códigos de salida: `0` sin errores, `1` errores de validación, rechazo del
+SIFEN o firma inválida, `2` uso incorrecto, archivo ilegible o nada encontrado.
+
+```bash
+vendor/bin/pkuatia validar factura-firmada.xml
+vendor/bin/pkuatia codigo 1221
+vendor/bin/pkuatia validar - --json < respuesta-del-sifen.xml
+```
+
 ## 🎯 Funcionalidades
 
 | Área | Métodos principales |
@@ -486,6 +513,7 @@ Para los eventos (`ValidarEvento`), estas 63 de las 88 validaciones del MT §11.
 | Diagnóstico | `GetLastRequest`, `GetLastResponse` (el XML de la última solicitud y de la última respuesta) |
 | Validación sin red | `validarReglas` (builders) y `ValidadorDE::validar`, `ValidarEvento`, `ValidarXSD`, `ValidarEventoXSD`, `VerificarFirma` |
 | Lectura de respuestas | `esAprobado`, `getCodigo`, `getMensaje`, `getMotivos`, `getInfoValidacion`; `CatalogoValidaciones::describir` |
+| Línea de comandos | `vendor/bin/pkuatia` (`validar`, `verificar-firma`, `inspeccionar`, `campo`, `codigo`): ver [Línea de comandos](#-línea-de-comandos) |
 | Ciclo de vida | `Init`, `Shutdown` |
 
 Los ejemplos completos de **FE contado**, **cancelación** y **lote** están en [Ejemplos](#-ejemplos). Otros
@@ -525,6 +553,7 @@ TimbTiDE::NotaDeCredito->value; // 5
 ```
 pkuatia/
 ├── src/                      # Código de la librería (PSR-4)
+├── bin/pkuatia               # Herramienta de línea de comandos (lógica en src/Cli)
 ├── tests/Unit/               # Suite PHPUnit (offline, sin certificado)
 ├── test/                     # Smoke test y scripts de consulta de ejemplo
 ├── .github/workflows/        # CI (PHP 8.1–8.4, 8.5 experimental)

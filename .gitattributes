@@ -4,6 +4,10 @@
 # Capturas reales del SIFEN usadas como fixtures: se guardan byte a byte, sin conversión de fin de línea.
 tests/Resources/sifen/** -text
 
+# La herramienta de línea de comandos (Fase E, E5) se ejecuta con su shebang en Linux y macOS: siempre con LF, también
+# en las copias de trabajo de Windows con core.autocrlf, y dentro del paquete (bin/ no va en export-ignore).
+bin/pkuatia text eol=lf
+
 # Fuera del paquete que publican GitHub (archive) y Packagist (Fase D, 0.3.1): tests, herramientas de desarrollo y
 # configuración del repositorio. Quedan dentro src/ completo (con Resources/ y DataMappings/Sources/), README,
 # CHANGELOG, LICENSE y composer.json.

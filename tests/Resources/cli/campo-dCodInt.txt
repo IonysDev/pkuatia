@@ -1,0 +1,5 @@
+Campos encontrados: 2
+  EA797   dCodInt (en gGrupPolSeg): Código interno de referencia a un ítem — GGrupPolSeg::setDCodInt()
+  E701    dCodInt (en gCamItem): Código interno — GCamItem::setDCodInt()
+
+Para ver el detalle: pkuatia campo <ID del MT>, o pkuatia campo <elemento> --padre=<elemento padre>.

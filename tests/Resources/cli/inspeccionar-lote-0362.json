@@ -1,0 +1,58 @@
+{
+    "comando": "inspeccionar",
+    "archivo": "-",
+    "tipo": "respuesta",
+    "documento": "respuesta del SIFEN (rResEnviConsLoteDe: consulta de un lote)",
+    "respuesta": {
+        "codigo": "0362",
+        "mensaje": "Procesamiento de lote {85929997107567388} concluido",
+        "exitosa": true,
+        "fechaProceso": "2026-10-11T11:49:59-03:00",
+        "documentos": [
+            {
+                "cdc": "01800000005001001000012222026101119201069504",
+                "estado": "Aprobado",
+                "codigo": "0260",
+                "mensaje": "Aprobado",
+                "protocolo": "50222136"
+            },
+            {
+                "cdc": "01800000005001001000012322026101114949681755",
+                "estado": "Aprobado",
+                "codigo": "0260",
+                "mensaje": "Aprobado",
+                "protocolo": "50222135"
+            }
+        ]
+    },
+    "codigos": [
+        {
+            "codigo": "0362",
+            "id": "BI03",
+            "mensaje": "Procesamiento de lote concluido",
+            "estado": "A",
+            "grupo": "12.3.3 – WS siResultLoteDE (Consulta de Resultado de Lote de DE)",
+            "regla": null,
+            "vigente": true,
+            "origen": "ws",
+            "fuente": "respuestas-ws.md:181",
+            "campoMT": null,
+            "elemento": null,
+            "metodo": null
+        },
+        {
+            "codigo": "0260",
+            "id": "BC01",
+            "mensaje": "Autorización del DE satisfactoria",
+            "estado": "A",
+            "grupo": "12.3.1 – WS siRecepDE (Recepción de Documento Electrónico)",
+            "regla": null,
+            "vigente": true,
+            "origen": "ws",
+            "fuente": "respuestas-ws.md:127",
+            "campoMT": null,
+            "elemento": null,
+            "metodo": null
+        }
+    ]
+}
