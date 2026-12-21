@@ -1,0 +1,93 @@
+<?php
+
+/**
+ * Receta 06: nota de débito electrónica por ajuste de precio, asociada a la factura que corrige.
+ *
+ * Correr: php docs/recetas/06-nota-de-debito.php
+ * Imprime: 0260 Aprobado
+ * Responde: la respuesta de una FE aprobada (RespuestasSifenFactory::ENVIO_DE_0260). No hay captura de una ND: el
+ * rRetEnviDe tiene el mismo formato para todos los tipos de documento, pero esta respuesta es ilustrativa.
+ *
+ * El cuerpo entre "receta:inicio" y "receta:fin" es el de producción (ver _arranque.php).
+ */
+
+require __DIR__ . '/_arranque.php';
+
+\IonysDev\Pkuatia\Recetas\Arranque::iniciar([
+    'rEnviDe' => \IonysDev\Pkuatia\Tests\Support\RespuestasSifenFactory::ENVIO_DE_0260,
+]);
+
+// receta:inicio
+use IonysDev\Pkuatia\Core\Constants\CamIVAAfecIVA;
+use IonysDev\Pkuatia\Core\Constants\CamIVATasaIVA;
+use IonysDev\Pkuatia\Core\Constants\EmisRecTipCont;
+use IonysDev\Pkuatia\Core\Constants\MotEmi;
+use IonysDev\Pkuatia\Core\Constants\RecTiOpe;
+use IonysDev\Pkuatia\Core\DocumentosElectronicos\NotaDeDebito;
+use IonysDev\Pkuatia\Sifen;
+
+$ahora = new \DateTime('now', new \DateTimeZone('America/Asuncion'));
+$cdcFactura = '01800000005001001000000122026011517391544290'; // CDC de la factura aprobada que se ajusta
+
+$nota = new NotaDeDebito(MotEmi::AjusteDePrecio);
+$nota->setTimbrado(numTimb: 12345678, fechaInicio: new \DateTime('2024-01-01'), numEst: 1, numExp: 1, numDoc: 11);
+$nota->setFechaEmision($ahora);
+$nota->setEmisor(
+    rucEmisor: '80000000',
+    dv: 5,
+    tipoContribuyente: EmisRecTipCont::PersonaJuridica,
+    tipoRegimen: null,
+    nombreEmisor: 'Empresa Emisora de Ejemplo SA',
+    nombreFantasia: null,
+    callePrincipal: 'Av. Principal',
+    casaNro: '100',
+    calleSecundaria: null,
+    complementoDir: null,
+    codDep: 1,
+    codDistrito: null,
+    codCiud: 1,
+    telefono: '021000000',
+    email: 'emisor@example.com',
+    nombreSucursal: null
+);
+$nota->addEmisorActividadEconomica(47190, 'Comercio al por menor');
+$nota->setReceptor(
+    nombre: 'Cliente Receptor SA',
+    esContribuyente: true,
+    tipoOperacion: RecTiOpe::B2B,
+    codPais: 'PRY',
+    tipoContribuyente: EmisRecTipCont::PersonaJuridica,
+    ruc: '80012345',
+    dv: 0,
+    tipoIdentificacion: null,
+    nroIdentificacion: null,
+    nombreFantasia: null,
+    callePrincipal: null,
+    numeroCasa: null,
+    codigoDepartamento: null,
+    codigoDistrito: null,
+    codigoCiudad: null,
+    telefono: null,
+    celular: null,
+    email: null,
+    codigoDeCliente: null
+);
+$nota->addItem(
+    codigo: 'AJU001',
+    descripcion: 'Ajuste de precio',
+    codUnidadMedida: 77, // UNI
+    cantidad: '1',
+    precisionMoneda: 0,
+    precioUnit: '10000',
+    totalBruto: null,
+    afectIVA: CamIVAAfecIVA::Gravado,
+    proporcionGravadaIVA: '100',
+    tasaDeIVA: CamIVATasaIVA::IVA10
+);
+$nota->calcTotSub(0);
+$nota->addDocumentoElectronicoAsociado($cdcFactura);
+
+$respuesta = Sifen::EnviarDE(Sifen::FirmarDE($nota->notaDeDebitoToRDE(), $ahora));
+
+echo $respuesta->getCodigo() . ' ' . $respuesta->getEstado()?->value . "\n";
+// receta:fin

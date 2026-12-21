@@ -13,6 +13,8 @@ parameters:
         - src
         # La CLI (Fase E, E5): un archivo sin extensión .php, por eso se nombra el archivo y no la carpeta bin.
         - bin/pkuatia
+        # Las recetas (Fase E, E6): un método inexistente en una receta hace fallar el análisis, sin línea base.
+        - docs/recetas
 
 includes:
     - phpstan-baseline.neon

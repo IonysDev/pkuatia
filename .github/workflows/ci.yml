@@ -41,7 +41,7 @@ jobs:
 
       - name: Lint PHP sources
         run: |
-          find src test tests tools -name '*.php' -print0 | xargs -0 -n1 php -l
+          find src test tests tools docs/recetas -name '*.php' -print0 | xargs -0 -n1 php -l
           php -l bin/pkuatia
 
       - name: Code style (php-cs-fixer)

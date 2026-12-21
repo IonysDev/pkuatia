@@ -109,6 +109,11 @@ si se las engancha antes de enviar, es con una opción de `Config` que por defec
   `LIBXML_NONET`. La lógica está en `IonysDev\Pkuatia\Cli` (`Aplicacion::ejecutar()`; las demás clases son `@internal`).
   `bin/pkuatia` se guarda con LF (`.gitattributes`) y modo ejecutable, entra en el paquete y el CI le pasa `php -l`;
   PHPStan también lo analiza (Fase E, E5).
+- Recetas ejecutables en `docs/recetas/`: 22 scripts, uno por caso de uso (documentos, eventos, consultas, validar
+  antes de enviar y leer un rechazo), cuyo cuerpo entre `// receta:inicio` y `// receta:fin` es código de producción.
+  Corren sin red con un arranque común (certificado autofirmado y capturas anonimizadas del SIFEN) y
+  `tests/Unit/Recetas` las ejecuta en el CI, que también les pasa lint, php-cs-fixer y PHPStan. Se versionan, pero no
+  viajan en el paquete (Fase E, E6).
 
 ### Cambiado
 
