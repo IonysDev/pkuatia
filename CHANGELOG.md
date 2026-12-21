@@ -22,9 +22,9 @@ si se las engancha antes de enviar, es con una opción de `Config` que por defec
   ocurrencia, padre, línea del XSD y campo del MT. Aparte quedan los tipos que el sobre no alcanza (37, p. ej.
   `trGeDeVTr` o `tgGroupEvtEmi`) y las 28 diferencias entre el MT y el XSD: filas del MT fuera del sobre
   (GER001–GERE002), `Id` de `rEve` que es atributo, GDE006 tachado, GET013 `dNomChof` y GET025 `dDesModTrans` 1-1 en
-  el MT y opcionales en el XSD (el catálogo guarda la ocurrencia del XSD; los comentarios y `InfoCampo` siguen el
-  criterio conservador y los documentan 1-1, ver E3), y `dSerieNum`, endoso y nominación sin fila en el MT (Fase E, E2;
-  Q-C7).
+  el MT y opcionales en el XSD (el catálogo guarda la ocurrencia del XSD, que es la que valida; los comentarios y
+  `InfoCampo` siguen el criterio conservador y los documentan 1-1, como lo dice el detalle de esas dos diferencias;
+  ver E3), y `dSerieNum`, endoso y nominación sin fila en el MT (Fase E, E2; Q-C7).
 - `CatalogoValidaciones::elementoEvento()`, `ocurrenciasElementoEvento()` y `campoMTEvento()`: como `elemento()`,
   `ocurrenciasElemento()` y `campoMT()`, sobre el catálogo de eventos, con un padre opcional para distinguir los
   nombres que se repiten entre eventos (`Id`, `mOtEve`, `dFecEmi`…). Sin padre, `campoMTEvento()` devuelve el ID solo

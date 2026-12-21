@@ -179,8 +179,9 @@ final class GeneradorCatalogos
      *   Recep/Emi/Set, los eventos de la SET…) y tipos simples de Evento_Types_v150.xsd que nada alcanzable usa. No
      *   entran al catálogo.
      * - 'diferencias': toda fila de las tablas de campos que no queda como campoMT de un elemento del catálogo (fuera del
-     *   sobre, atributo, eliminada, solo en el MT), las ocurrencias que difieren entre el MT y el XSD (gana el XSD) y los
-     *   elementos alcanzables sin fila en el MT.
+     *   sobre, atributo, eliminada, solo en el MT), las ocurrencias que difieren entre el MT y el XSD (el catálogo guarda
+     *   la del XSD, que es la que valida; la documentación sigue el criterio conservador XSD↔MT) y los elementos
+     *   alcanzables sin fila en el MT.
      *
      * @param string $dirXsd Carpeta de las copias fieles (00-fuentes/xsd de ekuat-ia).
      * @param string $md     Contenido de 08-errores-y-respuestas/eventos-respuesta.md.
@@ -460,7 +461,11 @@ final class GeneradorCatalogos
             }
             if ((int) $m[1] !== $ocurrencia['minOccurs'] || (int) $m[2] !== $ocurrencia['maxOccurs']) {
                 $enXsd = $ocurrencia['minOccurs'] . '-' . ($ocurrencia['maxOccurs'] ?? 'n');
-                $diferencias[] = self::diferencia('ocurrencia', $fila, $ocurrencia, "Ocurrencia {$fila['ocurrencia']} en el MT y $enXsd en el XSD (minOccurs/maxOccurs de la declaración): gana el XSD.");
+                // Criterio conservador XSD↔MT: obligatorio si cualquiera lo exige y el máximo menor.
+                $conservadora = max((int) $m[1], $ocurrencia['minOccurs']) . '-' . min((int) $m[2], $ocurrencia['maxOccurs'] ?? PHP_INT_MAX);
+                $cual = $conservadora === $fila['ocurrencia'] ? ' (la del MT)' : ($conservadora === $enXsd ? ' (la del XSD)' : '');
+                $diferencias[] = self::diferencia('ocurrencia', $fila, $ocurrencia, "Ocurrencia {$fila['ocurrencia']} en el MT y $enXsd en el XSD (minOccurs/maxOccurs de la declaración): "
+                  . "se documenta $conservadora$cual por el criterio conservador XSD↔MT; la validación sigue al XSD.");
             }
         }
     }

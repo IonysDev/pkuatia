@@ -180,7 +180,8 @@ final class CatalogoValidacionesTest extends TestCase
         $this->assertSame('GDE008', CatalogoValidaciones::elementoEvento('Signature')->campoMT);
         $this->assertSame('choice', CatalogoValidaciones::elementoEvento('rGeVeTr')->contenedor);
 
-        // dNomChof: gana el XSD de producción (MT 1-1 en eventos-respuesta.md:198; minOccurs="0" en Evento_v150.xsd:282), y
+        // dNomChof: el catálogo guarda la ocurrencia del XSD de producción, la que valida (minOccurs="0" en
+        // Evento_v150.xsd:282); el MT dice 1-1 (eventos-respuesta.md:198) y es la que se documenta (criterio conservador), y
         // la declaración es la de trGeVeTr, no la del tipo huérfano trGeDeVTr (Evento_v150.xsd:210, tipo fecHhmmss).
         $chofer = CatalogoValidaciones::elementoEvento('dNomChof');
         $this->assertSame(0, $chofer->minOccurs);
