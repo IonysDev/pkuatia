@@ -1376,6 +1376,10 @@ vendor/bin/pkuatia validar - --json < respuesta-del-sifen.xml
 
 PKuatia trae lo que un agente de IA (o una persona) necesita para emitir, validar y corregir documentos sin adivinar:
 
+- **Guía para agentes** ([AGENTS.md](AGENTS.md)): el flujo de un documento, las reglas que el SIFEN no perdona, cómo
+  corregir un rechazo, la regla de nombres con sus excepciones y, para quien trabaja en el repositorio, los comandos,
+  las minas y el orden de autoridad de las fuentes. Viaja en el paquete (`vendor/ionysdev/pkuatia/AGENTS.md`); Claude
+  Code la lee por `CLAUDE.md` y Cursor por `.cursor/rules/pkuatia.mdc`, que solo están en el repositorio.
 - **Recetas** ([docs/recetas/](docs/recetas/README.md)): un script ejecutable por caso de uso, con el cuerpo igual al
   de producción. Son la fuente de los ejemplos de este README y el CI las corre en cada cambio.
 - **Catálogos** (`src/Resources/codigos/`, viajan en el paquete): cada código de respuesta del SIFEN con su regla, el
@@ -1407,8 +1411,11 @@ foreach (CatalogoCampos::excepcionesDeNombres() as $excepcion) {
 ```
 
 Un ciclo que funciona: armar el documento con su builder, `validarReglas()`, firmar, `ValidarXSD()` y enviar; si el
-SIFEN rechaza, `pkuatia codigo <código>` (o `CatalogoValidaciones::describir()`) dice qué campo y qué método tocar, y el
-documento corregido se reenvía con un número nuevo.
+SIFEN rechaza, `pkuatia codigo <código>` (o `CatalogoValidaciones::describir()`) dice qué campo y qué método tocar. El
+SIFEN no guarda el DE rechazado (una consulta por su CDC da 0420): si la corrección no cambia el CDC, se reenvía con el
+mismo CDC, las veces que haga falta; si lo cambia, el número se inutiliza y se emite un DE nuevo, con un CDC nuevo. Ante
+un timeout, consultá el CDC con `ConsultarDE()` antes de reenviar: 0422 es que ya está aprobado. El detalle, en
+[AGENTS.md](AGENTS.md#autocorregir-un-rechazo).
 
 ## 🏭 Producción
 
@@ -1576,13 +1583,16 @@ pkuatia/
 ├── tests/Unit/               # Suite PHPUnit (offline, sin certificado)
 ├── test/                     # Smoke test y scripts de consulta de ejemplo
 ├── .github/workflows/        # CI (PHP 8.1–8.4, 8.5 experimental)
+├── AGENTS.md                 # Guía para agentes de IA (viaja en el paquete)
+├── CLAUDE.md                 # Importa AGENTS.md para Claude Code
+├── .cursor/rules/pkuatia.mdc # Regla de Cursor que remite a AGENTS.md
 ├── phpunit.xml.dist
 ├── phpstan.neon.dist
 └── composer.json
 ```
 
-El paquete de Composer lleva `src/`, `bin/`, el README, el CHANGELOG, la licencia y `composer.json`; `docs/`, `tools/`
-y las pruebas se quedan en el repositorio.
+El paquete de Composer lleva `src/`, `bin/`, el README, `AGENTS.md`, el CHANGELOG, la licencia y `composer.json`;
+`docs/`, `tools/`, las pruebas, `CLAUDE.md` y `.cursor/` se quedan en el repositorio.
 
 ## 🤝 Contribución
 

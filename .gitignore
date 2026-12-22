@@ -19,7 +19,12 @@
 *.dat.*
 /.vscode
 /vendor
-/.cursor
+# De .cursor/ se versiona solo la regla que remite a AGENTS.md (Fase E, E8); las demás reglas y la configuración local
+# de cada desarrollador siguen ignoradas. Tampoco viaja en el paquete (/.cursor export-ignore en .gitattributes).
+/.cursor/*
+!/.cursor/rules/
+/.cursor/rules/*
+!/.cursor/rules/pkuatia.mdc
 # composer.lock no se versiona en una librería: cada consumidor resuelve sus propias versiones.
 /composer.lock
 /memory

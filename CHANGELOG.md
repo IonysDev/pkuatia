@@ -128,6 +128,24 @@ si se las engancha antes de enviar, es con una opción de `Config` que por defec
   línea del texto nombra un método o una opción que no existe, o si un enlace lleva a un archivo o a una sección que no
   existe. Los tipos de los objetos se infieren sin ejecutar el código (`tests/Support/VerificadorNombresPhp`, con
   `DocumentoMarkdown`; E8 los reusa para `AGENTS.md`) (Fase E, E7).
+- Guía para agentes de IA `AGENTS.md` (EVALUACION §11.2, punto 1; Q-E2 = A), **que viaja en el paquete**
+  (`vendor/ionysdev/pkuatia/AGENTS.md`). Dos partes: "Usar PKuatia" (el flujo de un documento, las reglas duras con su
+  fuente: montos como texto, enums antes que enteros, `codUnidadMedida` 77, decimales de la moneda, argumentos con
+  nombre, hora de Asunción, `calcTotSub()`, no informar `dInfAdic` ni `dCilin`, las 15 monedas que no se pueden usar,
+  `gOblAfe` hasta 11, tasa de solicitudes, lote y cancelación en `sifen-test`; cómo autocorregir un rechazo con
+  `pkuatia codigo`, `CatalogoValidaciones` y `CatalogoCampos`, y cuándo se reenvía con el mismo CDC; la regla de
+  nombres con sus 17 excepciones; los enums del flujo; lo que la librería no hace; dónde está cada caso) y "Trabajar en
+  el repositorio" (comandos, finales de línea en Windows, reglas, minas, orden de autoridad de las fuentes y criterio
+  conservador XSD↔MT, secretos y datos ficticios). `CLAUDE.md` (solo `@AGENTS.md`) y la regla de Cursor
+  `.cursor/rules/pkuatia.mdc` (`alwaysApply: true`) remiten a ella y se quedan en el repositorio (`export-ignore`);
+  `.gitignore` versiona de `.cursor/` solo esa regla (Fase E, E8).
+- `tests/Unit/Documentacion/AgentsDocTest.php`, que corre en el CI: `AGENTS.md` falla si nombra una ruta, una clase, un
+  método, una propiedad, una constante, un caso de enum, un campo del MT, un elemento del XML, un script de Composer o
+  un comando de `pkuatia` que no existe, si un enlace lleva a un archivo o a una sección que no existe, si un bloque
+  PHP no compila, si la tabla de excepciones de nombres no es igual a
+  `CatalogoCampos::excepcionesDeNombres()`, si la tabla de enums omite casos sin decirlo, si `CLAUDE.md` tiene algo más
+  que `@AGENTS.md`, si la regla de Cursor no tiene `alwaysApply: true` o no nombra `AGENTS.md`, o si cambia lo que
+  entra en el paquete (`AGENTS.md` adentro; `CLAUDE.md` y `.cursor/` afuera, según `git check-attr`) (Fase E, E8).
 
 ### Cambiado
 
@@ -140,6 +158,11 @@ si se las engancha antes de enviar, es con una opción de `Config` que por defec
   y nombran solo lo que existe. Sale la sección "Próximamente", sale la línea vieja de "Pruebas" (PHP 8.1 a 8.3) y las
   "Notas importantes" se reparten en la sección de cada tema; ninguna recomendación vigente se pierde. Los ejemplos ya
   no hacen `use DateTime;` en el espacio global (PHP avisa que no tiene efecto): usan `\DateTime`.
+- README, "Para agentes de IA": enlaza `AGENTS.md` y ya no dice que el documento corregido "se reenvía con un número
+  nuevo". El SIFEN no guarda un DE rechazado (la consulta por su CDC da 0420): si la corrección no cambia el CDC, se
+  reenvía con el mismo; si lo cambia, el número se inutiliza y se emite un DE nuevo; ante un timeout, se consulta el
+  CDC antes de reenviar (ekuat-ia `536d01d`, `01-conceptos/flujo-general.md` §5 y `05-api-sifen/recepcion-de.md`).
+  "Estructura del proyecto" suma `AGENTS.md`, `CLAUDE.md` y la regla de Cursor (Fase E, E8).
 
 - Las cabeceras de `elementos-de.php`, `respuestas-ws.php`, `validaciones-de.php` y `validaciones-evento.php` citan
   ekuat-ia `536d01d` (decían `dad0ee3`): se regeneraron junto con el catálogo de eventos y su contenido no cambia

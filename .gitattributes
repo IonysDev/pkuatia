@@ -27,3 +27,8 @@ bin/pkuatia text eol=lf
 /.gitignore export-ignore
 /CONTRIBUTING.md export-ignore
 /SECURITY.md export-ignore
+
+# Guía para agentes (Fase E, E8): AGENTS.md viaja en el paquete (no va acá); CLAUDE.md, que solo la importa para
+# Claude Code, y la regla de Cursor que remite a ella quedan en el repositorio.
+/CLAUDE.md export-ignore
+/.cursor export-ignore
