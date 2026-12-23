@@ -1557,10 +1557,10 @@ el XSD de producción del SIFEN acepta actualmente (`iTiDE`):
 | Código | Tipo de Documento | Builder | Estado |
 |--------|-------------------|---------|--------|
 | 1 | Factura Electrónica | `Factura` | ✅ Soportado (homologado contra SIFEN) |
-| 4 | Autofactura Electrónica | `Autofactura` | ✅ Soportado (válido contra el XSD de producción; homologación en `sifen-test` pendiente) |
+| 4 | Autofactura Electrónica | `Autofactura` | ✅ Soportado (homologado en `sifen-test`) |
 | 5 | Nota de Crédito Electrónica | `NotaDeCredito` | ✅ Soportado (válido contra el XSD de producción; homologación en `sifen-test` pendiente) |
 | 6 | Nota de Débito Electrónica | `NotaDeDebito` | ✅ Soportado (válido contra el XSD de producción; homologación en `sifen-test` pendiente) |
-| 7 | Nota de Remisión Electrónica | `NotaDeRemision` | ✅ Soportado (válido contra el XSD de producción; homologación en `sifen-test` pendiente) |
+| 7 | Nota de Remisión Electrónica | `NotaDeRemision` | ✅ Soportado (homologado en `sifen-test`) |
 | 9 | Boleta de venta electrónica | — | 🗺️ En el roadmap |
 | 10 | Boleta RESIMPLE | — | 🗺️ En el roadmap |
 

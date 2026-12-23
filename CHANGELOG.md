@@ -180,6 +180,14 @@ si se las engancha antes de enviar, es con una opción de `Config` que por defec
   tercera fuente, después del XSD y del MT), en "Pruebas" y en "Enlaces útiles". `docs/PUBLICAR.md` suma el paso de
   la release: correr esos tests en local, con el clon en ese commit y sin omitidos, antes del PR a `main`; y ya no
   dice que el CI corre el smoke test, que salió del CI en 0.3.1.
+- README, "Tipos de documentos soportados": la autofactura y la nota de remisión figuran como homologadas en
+  `sifen-test`. Lo están desde el 11/10/2026 (0260, capturas `07-rEnviDe-af-response-0260.xml` y
+  `04-rEnviDe-nr-response-0260.xml` de `tests/Resources/sifen/respuestas-ws/2026-10-11/`, que lee
+  `CapturasHomologacionFaseBTest`); la tabla seguía diciendo que faltaba. **Siguen pendientes de homologar** la nota
+  de crédito, la nota de débito y la inutilización: el 23/12/2026 `sifen-test` no respondió (cinco consultas de RUC
+  seguidas sin respuesta) y no se envió ningún documento. Tampoco se confirmaron el reenvío con el mismo CDC después
+  de un rechazo, que `AGENTS.md` explica según la documentación, ni la interpretación de 4000, 4068, 4103/4253 y
+  4104/4254 en el validador de eventos (Fase E, E10; Q-E7).
 
 - Las cabeceras de `elementos-de.php`, `respuestas-ws.php`, `validaciones-de.php` y `validaciones-evento.php` citan
   ekuat-ia `536d01d` (decían `dad0ee3`): se regeneraron junto con el catálogo de eventos y su contenido no cambia
