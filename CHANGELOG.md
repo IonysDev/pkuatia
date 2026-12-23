@@ -146,6 +146,12 @@ si se las engancha antes de enviar, es con una opción de `Config` que por defec
   `CatalogoCampos::excepcionesDeNombres()`, si la tabla de enums omite casos sin decirlo, si `CLAUDE.md` tiene algo más
   que `@AGENTS.md`, si la regla de Cursor no tiene `alwaysApply: true` o no nombra `AGENTS.md`, o si cambia lo que
   entra en el paquete (`AGENTS.md` adentro; `CLAUDE.md` y `.cursor/` afuera, según `git check-attr`) (Fase E, E8).
+- `tests/Unit/Documentacion/ContributingDocTest.php`, que corre en el CI sin necesitar `docs/sifen-ai`: busca en
+  `tests/` las clases que llaman a `markTestSkipped()` con un mensaje sobre `docs/sifen-ai` y falla si la tabla de los
+  tests de sincronía de `CONTRIBUTING.md` no nombra exactamente esas clases, con los tests que omite cada una (o "toda
+  la clase"), si nombra una herramienta o una ruta que no existe, si no lista los catálogos que genera
+  `tools/generar-catalogos.php`, si esos catálogos citan más de un commit de ekuat-ia, o si un enlace de
+  `CONTRIBUTING.md` o de `docs/PUBLICAR.md` lleva a un archivo o a una sección que no existe (Fase E, E9).
 
 ### Cambiado
 
@@ -163,6 +169,17 @@ si se las engancha antes de enviar, es con una opción de `Config` que por defec
   reenvía con el mismo; si lo cambia, el número se inutiliza y se emite un DE nuevo; ante un timeout, se consulta el
   CDC antes de reenviar (ekuat-ia `536d01d`, `01-conceptos/flujo-general.md` §5 y `05-api-sifen/recepcion-de.md`).
   "Estructura del proyecto" suma `AGENTS.md`, `CLAUDE.md` y la regla de Cursor (Fase E, E8).
+- Documentación de los tests de sincronía con ekuat-ia (Fase E, E9; Q-E6 = D: solo enlaces, sin submódulo ni paso
+  nuevo en el CI). `CONTRIBUTING.md` decía "Tres tests" y son cuatro clases: `XsdResourcesTest`,
+  `CatalogosSincroniaTest`, `RespuestasWsSincroniaTest` y `CatalogoCamposSincroniaTest` (solo su control de los
+  comentarios contra las tablas del MT). Ahora una tabla dice qué compara cada una, qué se omite sin el clon en
+  `docs/sifen-ai` y qué hacer cuando falla, y la sección explica cómo poner el clon en el commit de ekuat-ia que citan
+  los catálogos (`// ekuat-ia @ <commit>`) y qué esperar si ese commit todavía no está en GitHub. `AGENTS.md` enlaza
+  https://github.com/abiliomp/ekuat-ia y su guía para agentes en el orden de autoridad de las fuentes, y remite a
+  `CONTRIBUTING.md` en vez de repetir la cuenta. El README la enlaza en "Para agentes de IA" (qué es y que es la
+  tercera fuente, después del XSD y del MT), en "Pruebas" y en "Enlaces útiles". `docs/PUBLICAR.md` suma el paso de
+  la release: correr esos tests en local, con el clon en ese commit y sin omitidos, antes del PR a `main`; y ya no
+  dice que el CI corre el smoke test, que salió del CI en 0.3.1.
 
 - Las cabeceras de `elementos-de.php`, `respuestas-ws.php`, `validaciones-de.php` y `validaciones-evento.php` citan
   ekuat-ia `536d01d` (decían `dad0ee3`): se regeneraron junto con el catálogo de eventos y su contenido no cambia

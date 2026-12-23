@@ -13,13 +13,19 @@ Repositorio: **https://github.com/ionysdev/pkuatia**
 
 Completar en local o en GitHub (rama `main`):
 
-1. **CI en verde** — workflow `.github/workflows/ci.yml` (lint, smoke test, PHPUnit, PHPStan).
+1. **CI en verde** — workflow `.github/workflows/ci.yml`: `composer validate`, lint, PHPUnit y PHPStan en PHP 8.1
+   a 8.4 (8.5 como experimental), más estilo (php-cs-fixer), cobertura mínima y `composer audit` en el job de 8.3. No
+   corre el smoke test (desde 0.3.1) ni la parte de los tests de sincronía que necesita ekuat-ia (punto 5).
 2. **CHANGELOG** — mover el encabezado `[No publicado]` a una versión concreta, p. ej.
    `## [0.1.0] — 2026-06-XX`, con fecha real del release.
 3. **`Constants::PKUATIA_VERSION`** — debe coincidir con la versión del tag (hoy `0.1.0` en `dev`).
 4. **`composer.json`** — revisar `name`, `description`, `license`, `require` (PHP ^8.1 y extensiones)
    y que no haya secretos ni rutas locales.
-5. **Merge `dev` → `main`** — solo cuando el release esté acordado (no publicar desde `dev`).
+5. **Tests de sincronía en local** — antes del PR de `dev` a `main`, correr la suite completa con el clon de ekuat-ia
+   en `docs/sifen-ai`, puesto en el commit que citan los catálogos (`// ekuat-ia @ <commit>` en su cabecera), sin
+   tests omitidos ni incompletos: el CI no tiene el clon y esa parte no corre allí. Cómo hacerlo y qué esperar si ese
+   commit todavía no está en GitHub: [CONTRIBUTING.md](../CONTRIBUTING.md#tests-que-dependen-de-docssifen-ai).
+6. **Merge `dev` → `main`** — solo cuando el release esté acordado (no publicar desde `dev`).
 
 Este repositorio **no versiona `composer.lock`** (es una librería): Packagist y cada consumidor
 resuelven dependencias al instalar.
@@ -109,10 +115,11 @@ tags de pre-release.
 
 Para cada versión SemVer nueva (`0.1.1`, `0.2.0`, …):
 
-1. Cambios en `dev` → PR → merge a `main`.
-2. Actualizar `CHANGELOG.md` y `Constants::PKUATIA_VERSION`.
-3. Tag `vX.Y.Z` en `main` y push (o GitHub Release).
-4. Verificar en Packagist que aparece la versión y que `composer require` la encuentra.
+1. Tests de sincronía en local, en `dev` y antes del PR (punto 5 de [Antes de publicar](#antes-de-publicar)).
+2. Cambios en `dev` → PR → merge a `main`.
+3. Actualizar `CHANGELOG.md` y `Constants::PKUATIA_VERSION`.
+4. Tag `vX.Y.Z` en `main` y push (o GitHub Release).
+5. Verificar en Packagist que aparece la versión y que `composer require` la encuentra.
 
 Versiones **pre-release** (`1.0.0-beta1`): Packagist las indexa; los consumidores necesitan
 `minimum-stability: beta` o un constraint explícito según [documentación de Composer](https://getcomposer.org/doc/articles/versions.md).

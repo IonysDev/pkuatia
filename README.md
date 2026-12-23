@@ -1387,6 +1387,12 @@ PKuatia trae lo que un agente de IA (o una persona) necesita para emitir, valida
   longitud y su ocurrencia. Se consultan con `CatalogoValidaciones` y `CatalogoCampos`.
 - **Línea de comandos con `--json`**: `pkuatia validar`, `pkuatia codigo` y `pkuatia campo` dan lo mismo que los
   catálogos y los validadores, en un formato que se puede leer sin PHP (ver [Línea de comandos](#-línea-de-comandos)).
+- **ekuat-ia** ([github.com/abiliomp/ekuat-ia](https://github.com/abiliomp/ekuat-ia)): una base de conocimiento del
+  SIFEN en Markdown, pensada para agentes de IA, con el MT v150 y las Notas Técnicas pasados a texto, copias de los XSD
+  de producción, los códigos de respuesta y de validación, y respuestas reales de `sifen-test`, anonimizadas. De ahí
+  salen los catálogos de PKuatia, y con ella se comparan sus XSD y sus capturas. Es la tercera fuente, después del XSD
+  de producción y del MT con sus Notas Técnicas: si difiere de esos dos, mandan ellos (ver el
+  [orden de autoridad](AGENTS.md#fuentes-orden-de-autoridad)). Es un repositorio aparte y no viaja en el paquete.
 
 Del código de un rechazo al setter que lo corrige, y del nombre de un elemento del XML a su método:
 
@@ -1535,6 +1541,9 @@ más 8.5 como experimental; la cobertura se mide en el job de 8.3 contra un umbr
 - `tests/Unit/Documentacion/ReadmeDocTest.php` comprueba este README: que cada ejemplo marcado sea igual a su receta
   (`php tools/sincronizar-readme.php` los copia), que cada bloque PHP compile, que existan las clases, los métodos y
   las constantes que nombra y que los enlaces lleven a archivos y secciones que existen.
+- Los tests de sincronía con [ekuat-ia](https://github.com/abiliomp/ekuat-ia) (XSD, catálogos, capturas y comentarios
+  contra el MT) buscan su clon en `docs/sifen-ai` y, sin él, omiten esa parte, también en el CI: cuáles son y cómo
+  correrlos, en [CONTRIBUTING.md](CONTRIBUTING.md#tests-que-dependen-de-docssifen-ai).
 - En `test/` hay scripts de consulta que requieren certificado y red: `ConsultaRUC.php`, `ConsultaDE.php` y
   `ConsultaLote.php`.
 
@@ -1616,6 +1625,7 @@ Este proyecto está licenciado bajo la Licencia MIT - ver el archivo [LICENSE](L
 - [Documentos técnicos para desarrollo del software](https://www.dnit.gov.py/web/e-kuatia/documentacion-tecnica)
 - [Portal del Contribuyente DNIT - Marangatu](https://marangatu.set.gov.py/)
 - [Documentación del SIFEN](https://www.dnit.gov.py/web/e-kuatia)
+- [ekuat-ia: documentación del SIFEN para agentes de IA](https://github.com/abiliomp/ekuat-ia)
 
 ---
 

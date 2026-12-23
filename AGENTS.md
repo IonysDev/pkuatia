@@ -228,8 +228,9 @@ php tools/sincronizar-readme.php --comprobar   # los ejemplos del README coincid
   marca los archivos CRLF aunque estén bien. Corré el fixer con `PKUATIA_CS_EOL=crlf` sobre los archivos CRLF y sin la
   variable sobre los LF; en el CI (Linux) funciona tal cual ([CONTRIBUTING.md](CONTRIBUTING.md)). Un archivo nuevo
   sigue el final de línea de la copia de trabajo: comprobalo con `git ls-files --eol`. `bin/pkuatia` va siempre en LF.
-- Tres tests de sincronía comparan los XSD, los catálogos y las capturas con la documentación del SIFEN de ekuat-ia;
-  sin su clon local se omiten, también en el CI ([CONTRIBUTING.md](CONTRIBUTING.md)).
+- Los tests de sincronía con ekuat-ia (XSD, catálogos, capturas y comentarios contra el MT) omiten esa parte sin su
+  clon local, también en el CI: cuáles son, cómo correrlos y en qué commit de ekuat-ia, en
+  [CONTRIBUTING.md](CONTRIBUTING.md#tests-que-dependen-de-docssifen-ai).
 - Nada de llamadas al SIFEN desde los tests: `Sifen::SetSoapClientFactory()` con `tests/Support/StubSoapClient.php` o
   `tests/Support/CapturaSoapClient.php`.
 
@@ -281,8 +282,10 @@ php tools/sincronizar-readme.php --comprobar   # los ejemplos del README coincid
 1. **XSD de producción** (`https://ekuatia.set.gov.py/sifen/xsd/`; copias en `src/Resources/xsd/`): estructura,
    nombres, ocurrencias y literales exactos.
 2. **MT v150 con sus Notas Técnicas** (la más nueva gana).
-3. **ekuat-ia**, el repositorio de documentación del SIFEN para agentes de donde salen los catálogos; tiene su propio
-   `AGENTS.md`, con su orden de autoridad y sus reglas de edición.
+3. **ekuat-ia** ([github.com/abiliomp/ekuat-ia](https://github.com/abiliomp/ekuat-ia)), el repositorio de
+   documentación del SIFEN para agentes de donde salen los catálogos; tiene su propio
+   [AGENTS.md](https://github.com/abiliomp/ekuat-ia/blob/master/AGENTS.md), con su orden de autoridad y sus reglas de
+   edición.
 
 Lo homologado (las capturas de `tests/Resources/sifen/respuestas-ws/`) decide la forma real de una respuesta cuando el
 MT es ambiguo. Cuando el XSD y el MT dan restricciones distintas para un campo (longitud, ocurrencia, cantidad), la
