@@ -685,6 +685,9 @@ llegan en la respuesta, no como excepciones.
   certificado del receptor: con el del emisor, el SIFEN responde 0143.
 - Con `$config->validarEventosAntesDeEnviar = true;` se validan sin red antes de firmarlos (ver [Validar un
   evento](#validar-un-evento)).
+- Todos son válidos contra el XSD de producción. En `sifen-test`, la cancelación está homologada (0600) y los eventos
+  del receptor llegaron a procesarse, con el 0143 esperado al firmarlos con el certificado del emisor. La
+  inutilización, la nominación y la actualización del transporte todavía no se probaron contra el SIFEN.
 
 ### Cancelación
 
@@ -1420,7 +1423,8 @@ Un ciclo que funciona: armar el documento con su builder, `validarReglas()`, fir
 SIFEN rechaza, `pkuatia codigo <código>` (o `CatalogoValidaciones::describir()`) dice qué campo y qué método tocar. El
 SIFEN no guarda el DE rechazado (una consulta por su CDC da 0420): si la corrección no cambia el CDC, se reenvía con el
 mismo CDC, las veces que haga falta; si lo cambia, el número se inutiliza y se emite un DE nuevo, con un CDC nuevo. Ante
-un timeout, consultá el CDC con `ConsultarDE()` antes de reenviar: 0422 es que ya está aprobado. El detalle, en
+un timeout, consultá el CDC con `ConsultarDE()` antes de reenviar: 0422 es que ya está aprobado. El reenvío con el mismo
+CDC sale de la documentación; falta confirmarlo en `sifen-test`. El detalle, en
 [AGENTS.md](AGENTS.md#autocorregir-un-rechazo).
 
 ## 🏭 Producción

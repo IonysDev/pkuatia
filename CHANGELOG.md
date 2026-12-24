@@ -7,20 +7,42 @@ y el proyecto se adhiere (en lo posible) a [Versionado Semántico](https://semve
 
 ## [0.3.2] — No publicado
 
-Fase E del roadmap de la evaluación del 02/10/2026 (`docs/evaluacion-2026-10-02/`): DX y agentes, es decir,
-herramientas y documentación para quien integra la librería y para los agentes de IA que trabajan con ella.
-**Compatible hacia atrás**: no se elimina ni cambia ninguna firma pública; los documentos que se serializaban en
-0.3.1 salen idénticos byte a byte. **Las validaciones nuevas son opt-in**: devuelven un resultado en vez de lanzar y,
-si se las engancha antes de enviar, es con una opción de `Config` que por defecto está apagada.
+Fase E del roadmap de la evaluación del 02/10/2026: herramientas y documentación para quien integra la librería y
+para los agentes de IA que trabajan con ella.
+
+**Lo nuevo, en pocas líneas:**
+
+- `Sifen::ValidarEvento()` aplica sin red 63 de las 88 validaciones de eventos del MT, antes de enviar.
+- `vendor/bin/pkuatia` valida, inspecciona y verifica la firma de un XML, y explica un código del SIFEN o un campo del
+  MT, desde la consola y con salida `--json`.
+- `CatalogoCampos` lleva de un campo del MT o un elemento del XML a la clase y el setter que lo cargan.
+- El README está reescrito por caso de uso, con ejemplos que salen de 22 recetas ejecutables.
+- `AGENTS.md`, la guía para agentes de IA, viaja en el paquete.
+
+**Compatible hacia atrás:** no se elimina ni cambia ninguna firma pública, los documentos que se serializaban en 0.3.1
+salen idénticos byte a byte y, con la configuración por defecto, los envíos se comportan igual. La validación de
+eventos antes de enviar es opt-in.
+
+**Lo que se puede notar al actualizar** sin cambiar código (detalle en "Corregido"):
+
+- `facturaToRDE()`, `notaDeCreditoToRDE()`, `notaDeDebitoToRDE()` y `autofacturaToRDE()` sin `calcTotSub()` lanzan
+  `CampoInvalidoException` en vez de un `Error` de PHP: un `catch (\Error)` puesto para ese caso ya no lo atrapa.
+- `GVehTras::setDNroMatVeh()` acepta matrículas de 7 caracteres, y un DE que trae una ya se puede leer.
+- Los errores de `ValidarEventoXSD()` traen el campo del MT del evento y no el del elemento del DE que se llama igual;
+  también cambian sus sugerencias.
+- Composer instala el ejecutable `vendor/bin/pkuatia`.
+
+**Falta homologar en `sifen-test`** la nota de crédito, la nota de débito y la inutilización, entre otros puntos: ver
+"Pendiente de homologación".
 
 ### Agregado
 
 - Catálogo `src/Resources/codigos/elementos-evento.php`, generado por `tools/generar-catalogos.php` desde los XSD de
   producción (`Evento_v150.xsd`, `Evento_Types_v150.xsd`, `siRecepEvento_v150.xsd`) y las tablas de campos de
-  `errores/eventos-respuesta.md` de ekuat-ia `536d01d` (IDs GDE…GET), con el mismo formato que `elementos-de.php`:
-  cada elemento alcanzable desde `gGroupGesEve` (99 nombres, 129 declaraciones, 77 con ID del MT) con su tipo,
-  ocurrencia, padre, línea del XSD y campo del MT. Aparte quedan los tipos que el sobre no alcanza (37, p. ej.
-  `trGeDeVTr` o `tgGroupEvtEmi`) y las 28 diferencias entre el MT y el XSD: filas del MT fuera del sobre
+  `08-errores-y-respuestas/eventos-respuesta.md` de ekuat-ia `536d01d` (IDs GDE…GET), con el mismo formato que
+  `elementos-de.php`: cada elemento alcanzable desde `gGroupGesEve` (99 nombres, 129 declaraciones, 77 con ID del MT)
+  con su tipo, ocurrencia, padre, línea del XSD y campo del MT. Aparte quedan los tipos que el sobre no alcanza (37,
+  p. ej. `trGeDeVTr` o `tgGroupEvtEmi`) y las 28 diferencias entre el MT y el XSD: filas del MT fuera del sobre
   (GER001–GERE002), `Id` de `rEve` que es atributo, GDE006 tachado, GET013 `dNomChof` y GET025 `dDesModTrans` 1-1 en
   el MT y opcionales en el XSD (el catálogo guarda la ocurrencia del XSD, que es la que valida; los comentarios y
   `InfoCampo` siguen el criterio conservador y los documentan 1-1, como lo dice el detalle de esas dos diferencias;
@@ -31,10 +53,11 @@ si se las engancha antes de enviar, es con una opción de `Config` que por defec
   si todas las declaraciones coinciden; si es ambiguo devuelve `null`, nunca el ID de otro evento.
   `InfoElemento::conXsd()` devuelve una copia que cita otro XSD: `cita()` dice `Evento_v150.xsd:<línea>` en los
   eventos y sigue diciendo `DE_v150.xsd:<línea>` en el DE (Fase E, E2).
-- `Sifen::ValidarEventoXSD()` (`ValidadorXsd::validarEvento()`) llena el campo del MT de cada `ErrorValidacion`, como
-  ya lo hacía `ValidarDEXSD()`: el ID del elemento que nombra libxml, resuelto con su padre en el documento, y en la
-  sugerencia el ID del elemento que falta o que el XSD espera. Un sobre de transporte sin `dMotEv` sugiere informar
-  `dMotEv (GET003)`. Los errores del DE no cambian (Fase E, E2).
+- `Sifen::ValidarEventoXSD()` (`ValidadorXsd::validarEvento()`) informa en cada `ErrorValidacion` el campo del MT **del
+  evento**: el ID del elemento que nombra libxml, resuelto con su padre en el documento, y en la sugerencia el ID del
+  elemento que falta o que el XSD espera. Un sobre de transporte sin `dMotEv` sugiere informar `dMotEv (GET003)`.
+  Reemplaza al campo del DE que daba hasta 0.3.1 (ver "Corregido"). Los errores de `ValidarXSD()` sobre un DE no
+  cambian (Fase E, E2).
 - Catálogo de campos `src/Resources/codigos/campos.php`, generado por `tools/generar-catalogo-campos.php` (nuevo) desde
   fuentes que están todas en el repositorio: reflexión sobre `src/Core/Fields` cruzada por padre y nombre de elemento
   con `elementos-de.php` y `elementos-evento.php`, más `campos-metodos.php` y los XSD de producción. Para cada uno de
@@ -81,8 +104,8 @@ si se las engancha antes de enviar, es con una opción de `Config` que por defec
   evento; los plazos se cuentan contra `$ahora` (por defecto, ahora en Asunción). Las reglas viven en
   `Validacion\Reglas\Eventos`, una clase por evento con sus códigos en `VERIFICABLES` y `NO_VERIFICABLES`;
   `ValidadorEvento::codigosVerificables()`, `codigosNoVerificables()` y `motivoNoVerificable()` las exponen. La
-  nominación y los eventos de la DNIT no tienen reglas en el MT. Clasificación de las 88:
-  `docs/evaluacion-2026-10-02/evidencia-fase-e/e4/clasificacion.md` (Fase E, E4).
+  nominación y los eventos de la DNIT no tienen reglas en el MT. La interpretación de algunas falta confirmarla (ver
+  "Pendiente de homologación") (Fase E, E4).
 - `ReglaNoVerificable`, `ResultadoValidacion::agregarNoVerificable()` y `getNoVerificables()`: las 25 validaciones de
   eventos que dependen de datos del SIFEN (que el CDC esté aprobado, los eventos ya registrados, el registro de
   timbrados, el RUC del transportista en Marangatu, el plazo de cancelación desde la aprobación) se informan aparte,
@@ -183,12 +206,10 @@ si se las engancha antes de enviar, es con una opción de `Config` que por defec
 - README, "Tipos de documentos soportados": la autofactura y la nota de remisión figuran como homologadas en
   `sifen-test`. Lo están desde el 11/10/2026 (0260, capturas `07-rEnviDe-af-response-0260.xml` y
   `04-rEnviDe-nr-response-0260.xml` de `tests/Resources/sifen/respuestas-ws/2026-10-11/`, que lee
-  `CapturasHomologacionFaseBTest`); la tabla seguía diciendo que faltaba. **Siguen pendientes de homologar** la nota
-  de crédito, la nota de débito y la inutilización: el 23/12/2026 `sifen-test` no respondió (cinco consultas de RUC
-  seguidas sin respuesta) y no se envió ningún documento. Tampoco se confirmaron el reenvío con el mismo CDC después
-  de un rechazo, que `AGENTS.md` explica según la documentación, ni la interpretación de 4000, 4068, 4103/4253 y
-  4104/4254 en el validador de eventos (Fase E, E10; Q-E7).
-
+  `CapturasHomologacionFaseBTest`); la tabla seguía diciendo que faltaba (Fase E, E10; Q-E7).
+- El README dice qué eventos tienen respuesta del SIFEN y cuáles no se probaron todavía, y el README y `AGENTS.md`
+  avisan que el reenvío con el mismo CDC falta confirmarlo en `sifen-test`. `CONTRIBUTING.md` lista el mismo lint que
+  corre el CI, con `docs/recetas` y `bin/pkuatia` (Fase E, E11).
 - Las cabeceras de `elementos-de.php`, `respuestas-ws.php`, `validaciones-de.php` y `validaciones-evento.php` citan
   ekuat-ia `536d01d` (decían `dad0ee3`): se regeneraron junto con el catálogo de eventos y su contenido no cambia
   (Fase E, E2).
@@ -229,6 +250,30 @@ si se las engancha antes de enviar, es con una opción de `Config` que por defec
   actualización de datos del transporte (GET030, `RGeVeTr::validar()`) siguen siendo exactamente 6: el tipo
   `tdNroMatVeh` del XSD de eventos tiene longitud 6 (`Evento_Types_v150.xsd:524-533`), igual que el MT, y la
   NT-005 no lo cambia (Fase E, decisión de Abilio del 20/12/2026 sobre el ajuste de E3).
+- **`Sifen::ValidarEventoXSD()` informaba campos del DE en los errores de un evento.** Buscaba el elemento en el
+  catálogo del DE: el `dRucRec` de un desconocimiento salía como D206 y sugería `setReceptor()`, y el `dNumTim` de una
+  inutilización, como C004. Pasaba con los 37 elementos del sobre que se llaman igual que uno del DE; los demás no
+  traían campo. Ahora salen GED007 y GEI002, sin sugerir métodos de los builders de documentos. En la nominación y
+  el endoso, cuyos campos no están en las tablas de eventos de ekuat-ia, `campoMT` queda en `null` en vez de llevar el
+  del DE. Cambian `campoMT` y `sugerencia`, también en el resultado que adjunta `DocumentoInvalidoException` con
+  `validarXsdAntesDeEnviar`; el código (0160), el elemento, la línea y el mensaje son los mismos (Fase E, E2).
+
+### Pendiente de homologación
+
+El 23/12/2026 el ambiente de pruebas del SIFEN estaba caído (el semáforo público de la DNIT mostraba en rojo los seis
+servicios de Test y en verde los de Producción) y no se envió ningún documento ni evento (Fase E, E10; Q-E7). Sin
+respuesta del SIFEN quedan:
+
+- **Nota de crédito, nota de débito e inutilización.** Las que arman las recetas son válidas contra el XSD de
+  producción y cumplen las reglas del MT verificables sin red.
+- **El reenvío con el mismo CDC después de un rechazo**, que el README y `AGENTS.md` explican según la documentación.
+- **La nominación y la actualización del transporte**, y los eventos del receptor firmados con el certificado del
+  receptor: con el del emisor, el SIFEN los procesa y responde el 0143 esperado (11/10/2026).
+- **La interpretación de estas validaciones en `ValidadorEvento`:**
+  - 4000 (versión del formato) se comprueba solo en la cancelación, el único evento donde la lista el MT;
+  - 4068 (rango de la inutilización) marca un número final menor que el inicial, pero no uno igual;
+  - 4103 y 4253 (plazo de 45 días) cuentan días de calendario en Asunción desde la fecha de emisión;
+  - 4104 y 4254 (recepción anterior a la emisión) comparan fecha y hora, no solo la fecha.
 
 ## [0.3.1] — 2026-12-16
 

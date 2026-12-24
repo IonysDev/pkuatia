@@ -114,7 +114,8 @@ demás tipos cambian el builder y la conversión:
    eventos, `Sifen::ValidarEvento()`). La receta [docs/recetas/22-leer-rechazo.php](docs/recetas/22-leer-rechazo.php)
    hace el recorrido completo.
 5. **Reenvío.** El SIFEN no guarda un DE rechazado: una consulta por su CDC devuelve 0420.
-   - Si la corrección **no altera el CDC**, se reenvía con el mismo CDC, las veces que haga falta. El CDC se forma con
+   - Si la corrección **no altera el CDC**, se reenvía con el mismo CDC, las veces que haga falta (según la
+     documentación; falta confirmarlo en `sifen-test`). El CDC se forma con
      el tipo de documento, el RUC y el DV del emisor, el establecimiento, el punto de expedición, el número, el tipo de
      contribuyente, la fecha de emisión, el tipo de emisión y el código de seguridad (B004), que cada builder nuevo
      genera al azar: para conservar el CDC hay que conservar también ese código.

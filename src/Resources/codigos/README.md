@@ -59,3 +59,10 @@ y `ValidadorEvento::codigosNoVerificables()` las lista (`motivoNoVerificable()` 
 | Disconformidad | 4205, 4200, 4202, 4204 | eventos previos, existencia del CDC y plazo, DTE cancelado |
 | Desconocimiento | 4251 | eventos previos sobre el CDC |
 | Actualización del transporte | 4315, 4316, 4336 | RUC del transportista en Marangatu (solo si hay RUC o el transportista es contribuyente) y CDC aprobado |
+
+De las 63 que sí comprueba, falta confirmar en `sifen-test` cómo aplica el SIFEN estas:
+
+- 4000 (versión del formato): se comprueba solo en la cancelación, el único evento donde la lista el MT.
+- 4068 (rango de la inutilización): se marca un número final menor que el inicial, pero no uno igual.
+- 4103 y 4253 (plazo de 45 días): se cuentan días de calendario en Asunción desde la fecha de emisión.
+- 4104 y 4254 (recepción anterior a la emisión): se comparan fecha y hora, no solo la fecha.

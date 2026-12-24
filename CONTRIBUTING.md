@@ -66,7 +66,8 @@ Requisitos: PHP ≥ 8.1, extensiones `soap`, `dom`, `openssl`, `zip`, `bcmath`, 
 
 ```bash
 # Lint de sintaxis (Linux/macOS; en Windows, php -l archivo por archivo o confiar en el CI)
-find src test tests tools -name '*.php' -print0 | xargs -0 -n1 php -l
+find src test tests tools docs/recetas -name '*.php' -print0 | xargs -0 -n1 php -l
+php -l bin/pkuatia
 
 # Suite PHPUnit (tests/Unit/)
 composer test
