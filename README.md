@@ -90,6 +90,13 @@ Esta biblioteca permite generar, firmar, enviar y consultar Documentos Tributari
 composer require ionysdev/pkuatia
 ```
 
+Para actualizar, con `-w`, que también actualiza las dependencias de la librería. Sin esa opción, si tu `composer.lock`
+tiene una dependencia más vieja que la que exige la versión nueva, Composer deja PKuatia donde estaba, sin dar un error:
+
+```bash
+composer update ionysdev/pkuatia -w
+```
+
 ### Desde el repositorio
 
 ```bash
@@ -100,7 +107,9 @@ composer install
 
 ### Dependencias
 
-- **robrichards/xmlseclibs** (^4.0.2): para la firma digital XML (trae `phpseclib/phpseclib` 3)
+- **robrichards/xmlseclibs** (^4.0.2): para la firma digital XML
+- **phpseclib/phpseclib** (^3.0.60): la criptografía que usa xmlseclibs; el mínimo deja afuera las versiones
+  alcanzadas por los avisos de seguridad del 21/12/2026
 - **krowinski/bcmath-extended** (^7.0): para operaciones matemáticas de precisión extendida
 
 ## 🔧 Configuración

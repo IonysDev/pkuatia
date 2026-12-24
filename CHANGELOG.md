@@ -23,6 +23,10 @@ para los agentes de IA que trabajan con ella.
 salen idénticos byte a byte y, con la configuración por defecto, los envíos se comportan igual. La validación de
 eventos antes de enviar es opt-in.
 
+**Para actualizar desde 0.3.1 o anterior:** `composer update ionysdev/pkuatia -w`. Esta versión exige `phpseclib` 3.0.60
+o posterior (ver "Seguridad") y, si el `composer.lock` tiene una anterior, Composer sin `-w` deja PKuatia donde estaba,
+sin dar un error.
+
 **Lo que se puede notar al actualizar** sin cambiar código (detalle en "Corregido"):
 
 - `facturaToRDE()`, `notaDeCreditoToRDE()`, `notaDeDebitoToRDE()` y `autofacturaToRDE()` sin `calcTotSub()` lanzan
@@ -257,6 +261,22 @@ eventos antes de enviar es opt-in.
   el endoso, cuyos campos no están en las tablas de eventos de ekuat-ia, `campoMT` queda en `null` en vez de llevar el
   del DE. Cambian `campoMT` y `sugerencia`, también en el resultado que adjunta `DocumentoInvalidoException` con
   `validarXsdAntesDeEnviar`; el código (0160), el elemento, la línea y el mensaje son los mismos (Fase E, E2).
+
+### Seguridad
+
+- **`phpseclib/phpseclib` pasa a ser una dependencia directa, `^3.0.60`.** Hasta 0.3.1 llegaba solo a través de
+  `xmlseclibs` 4.0.2, que admite desde la 3.0.57. El 21/12/2026 se publicaron 13 avisos de seguridad (uno crítico y
+  cuatro altos) que alcanzan hasta la 3.0.59; la 3.0.60 los corrige. Dos de los altos afectan a
+  `Sifen::VerificarFirma()` y a `pkuatia verificar-firma`, que leen el certificado que trae el XML de otro (comprobado
+  con PHP 8.3 y un XML de 47 KB en cada caso):
+  - una clave RSA de 131.072 bits ocupaba la CPU unos 47 segundos y ahora, unos 2
+    ([GHSA-xhwq-rw23-wrqv](https://github.com/phpseclib/phpseclib/security/advisories/GHSA-xhwq-rw23-wrqv));
+  - un certificado con 8000 estructuras anidadas agotaba los 128 MB del `memory_limit` por defecto y terminaba el
+    proceso; ahora se informa como firma inválida
+    ([GHSA-p7g3-qqpm-q8jh](https://github.com/phpseclib/phpseclib/security/advisories/GHSA-p7g3-qqpm-q8jh)).
+
+  Una instalación nueva ya traía la 3.0.60; el piso alcanza también a quien tiene una anterior en su `composer.lock`. La
+  firma no cambia: con la misma clave y el mismo documento, las dos versiones dan el mismo XML (Fase E, E11).
 
 ### Pendiente de homologación
 

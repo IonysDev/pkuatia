@@ -20,15 +20,16 @@ final class BinarioTest extends CliTestCase
 
     /**
      * @param list<string> $argumentos
+     * @param list<string> $opcionesPhp Opciones del intérprete (p. ej. ['-d', 'memory_limit=128M']).
      *
      * @return array{codigo: int, salida: string, errores: string}
      */
-    private static function correr(array $argumentos, string $entrada = ''): array
+    private static function correr(array $argumentos, string $entrada = '', array $opcionesPhp = []): array
     {
         $bin = realpath(self::BIN);
         self::assertIsString($bin);
         $tuberias = [];
-        $proceso = proc_open([PHP_BINARY, $bin, ...$argumentos], [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $tuberias, sys_get_temp_dir());
+        $proceso = proc_open([PHP_BINARY, ...$opcionesPhp, $bin, ...$argumentos], [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $tuberias, sys_get_temp_dir());
         self::assertIsResource($proceso);
         fwrite($tuberias[0], $entrada);
         fclose($tuberias[0]);
@@ -93,6 +94,51 @@ final class BinarioTest extends CliTestCase
         self::assertSame(1, $r['codigo'], $r['errores']);
         self::assertStringStartsWith("Archivo: $archivo\n", $r['salida']);
         self::assertStringContainsString('2562 · E304 · iTipIDVen (respuesta)', $r['salida']);
+    }
+
+    /**
+     * Un certificado de otro con DER muy anidado no agota la memoria de quien verifica la firma: piso de phpseclib en
+     * 3.0.60 (GHSA-p7g3-qqpm-q8jh). Con la 3.0.59 este XML de 47 KB terminaba en "Allowed memory size of 134217728
+     * bytes exhausted" (código 255), que un catch no atrapa; por eso va en un proceso aparte, con el memory_limit por
+     * defecto de PHP.
+     */
+    public function testUnCertificadoConDerAnidadoNoAgotaLaMemoria(): void
+    {
+        $entorno = SifenTestEnvironment::init();
+        try {
+            $xml = DocumentoFactory::firmar(DocumentoFactory::rde(DocumentoFactory::facturaContado()));
+        } finally {
+            ($entorno['cleanup'])();
+        }
+        $xml = (string) preg_replace('#(<(?:\w+:)?X509Certificate>)[^<]+#', '${1}' . self::certificadoAnidado(8000), $xml, 1, $cambios);
+        self::assertSame(1, $cambios);
+
+        $r = self::correr(['verificar-firma', '-'], $xml, ['-d', 'memory_limit=128M']);
+        self::assertSame(1, $r['codigo'], $r['salida'] . $r['errores']);
+        self::assertStringContainsString('0141', $r['salida']);
+        self::assertStringNotContainsString('0120', $r['salida'], 'El certificado se tiene que poder leer: si no, phpseclib no llega a usarlo.');
+    }
+
+    /** Certificado X.509 en base64 con $niveles SEQUENCE anidadas en los parámetros del algoritmo de su clave RSA. */
+    private static function certificadoAnidado(int $niveles): string
+    {
+        $der = static function (int $etiqueta, string ...$partes): string {
+            $contenido = implode('', $partes);
+            $largo = strlen($contenido);
+            $bytes = ltrim(pack('N', $largo), "\0");
+            return chr($etiqueta) . ($largo < 128 ? chr($largo) : chr(0x80 | strlen($bytes)) . $bytes) . $contenido;
+        };
+        $anidado = "\x05\x00";
+        for ($i = 0; $i < $niveles; $i++) {
+            $anidado = $der(0x30, $anidado);
+        }
+        $sha256ConRsa = $der(0x30, $der(0x06, (string) hex2bin('2a864886f70d01010b')), "\x05\x00");
+        $nombre = $der(0x30, $der(0x31, $der(0x30, $der(0x06, (string) hex2bin('550403')), $der(0x0C, 'PKuatia Unit Test'))));
+        $vigencia = $der(0x30, $der(0x17, '250101000000Z'), $der(0x17, '350101000000Z'));
+        $clave = $der(0x30, $der(0x02, "\x00\xC1" . str_repeat("\x5A", 254) . "\x01"), $der(0x02, "\x01\x00\x01"));
+        $claveConAlgoritmo = $der(0x30, $der(0x30, $der(0x06, (string) hex2bin('2a864886f70d010101')), $anidado), $der(0x03, "\x00" . $clave));
+        $datos = $der(0x30, $der(0xA0, $der(0x02, "\x02")), $der(0x02, "\x01"), $sha256ConRsa, $nombre, $vigencia, $nombre, $claveConAlgoritmo);
+        return base64_encode($der(0x30, $datos, $sha256ConRsa, $der(0x03, "\x00" . str_repeat("\x01", 256))));
     }
 
     public function testSoloCargaArchivosLocalesDeSrc(): void
