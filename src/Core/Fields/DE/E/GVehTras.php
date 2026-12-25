@@ -24,7 +24,7 @@ class GVehTras extends BaseSifenField
     public int $dTipIdenVeh; // E967 - 1    - 1-1 - Tipo de identificación del vehículo: 1 = Número de identificación del vehículo | 2 = Número de matrícula del vehículo
     public string $dNroIDVeh;   // E963 - 1-20 - 0-1 - Número de identificación del vehículo
     public string $dAdicVeh;    // E964 - 1-20 - 0-1 - Datos adicionales del vehículo
-    public string $dNroMatVeh;  // E965 - 1-7  - 0-1 - Número de matrícula del vehículo (obligatorio si E967 = 2; DE_v150.xsd:1174-1185)
+    public string $dNroMatVeh;  // E965 - 6-7  - 0-1 - Número de matrícula del vehículo (obligatorio si E967 = 2; DE_v150.xsd:1174-1185)
     public string $dNroVuelo;   // E966 - 6    - 0-1 - Número de vuelo
 
     ///////////////////////////////////////////////////////////////////////
@@ -114,14 +114,19 @@ class GVehTras extends BaseSifenField
     /**
      * Establece el valor de dNroMatVeh que corresponde al número de matrícula del vehículo.
      *
-     * @param String $dNroMatVeh Número de matrícula del vehículo (6 caracteres)
+     * Admite 6 o 7 caracteres: la NT-005 fija E965 en 6-7 y el XSD de producción lo limita a 7 (DE_v150.xsd:1174-1185).
+     * Hasta 0.3.1 exigía exactamente 6 y rechazaba las matrículas de 7 que el SIFEN acepta. En el evento de
+     * actualización de datos del transporte (GET030, RGeVeTr) siguen siendo exactamente 6 (tdNroMatVeh).
+     *
+     * @param String $dNroMatVeh Número de matrícula del vehículo (6 o 7 caracteres)
      *
      * @return self Este objeto para encadenamiento
      */
     public function setDNroMatVeh(string $dNroMatVeh): self
     {
-        if (strlen($dNroMatVeh) != 6) {
-            throw new ValidacionException('[GVehTras] Número de matrícula del vehículo (dNroMatVeh) inválido: ' . $dNroMatVeh . '. Debe tener 6 caracteres.');
+        $largo = strlen($dNroMatVeh);
+        if ($largo < 6 || $largo > 7) {
+            throw new ValidacionException('[GVehTras] Número de matrícula del vehículo (dNroMatVeh) inválido: ' . $dNroMatVeh . '. Debe tener 6 o 7 caracteres (E965, NT-005).');
         }
         $this->dNroMatVeh = $dNroMatVeh;
         return $this;

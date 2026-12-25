@@ -54,6 +54,7 @@ use IonysDev\Pkuatia\Helpers\QRHelper;
 use IonysDev\Pkuatia\Helpers\SignHelper;
 use IonysDev\Pkuatia\Validacion\ResultadoFirma;
 use IonysDev\Pkuatia\Validacion\ResultadoValidacion;
+use IonysDev\Pkuatia\Validacion\ValidadorEvento;
 use IonysDev\Pkuatia\Validacion\ValidadorXsd;
 use IonysDev\Pkuatia\Validacion\VerificadorFirma;
 use SoapClient;
@@ -375,6 +376,21 @@ class Sifen
     }
 
     /**
+     * Valida un sobre de eventos, un evento o su XML contra las reglas del MT §11.6 que se pueden comprobar sin red
+     * (63 de las 88 vigentes: CDC, plazos desde la emisión, receptor, rango de la inutilización, campos según el motivo
+     * de la actualización del transporte…), sin red y sin Init(). Las 25 que dependen de datos del SIFEN vienen aparte,
+     * en getNoVerificables(), y no invalidan. No reemplaza a ValidarEventoXSD(). Ver Validacion\ValidadorEvento.
+     * Nuevo en 0.3.2 (Fase E, E4).
+     *
+     * @param GGroupGesEve|RGesEve|string $evento Lo que se pasaría a RegistrarEvento(), un rGesEve o el XML.
+     * @param DateTime|null               $ahora  Momento de referencia para los plazos; por defecto, ahora en Asunción.
+     */
+    public static function ValidarEvento(GGroupGesEve|RGesEve|string $evento, ?DateTime $ahora = null): ResultadoValidacion
+    {
+        return ValidadorEvento::validar($evento, $ahora);
+    }
+
+    /**
      * Config::$validarXsdAntesDeEnviar (opt-in, 0.3.0): valida contra el XSD antes de tocar la red y lanza
      * DocumentoInvalidoException con el resultado adjunto. Con el valor por defecto (false) no hace nada.
      */
@@ -390,6 +406,23 @@ class Sifen
         $primero = $resultado->getErrores()[0];
         throw DocumentoInvalidoException::desde($resultado, "[Sifen] $operacion: $descripcion no cumple el XSD y no se envió (Config::\$validarXsdAntesDeEnviar está activo). "
           . count($resultado->getErrores()) . ' error(es); el primero' . ($primero->linea !== null ? " (línea {$primero->linea})" : '') . ': ' . $primero->mensaje);
+    }
+
+    /**
+     * Config::$validarEventosAntesDeEnviar (opt-in, 0.3.2): aplica las reglas de eventos verificables sin red antes de
+     * firmar y lanza DocumentoInvalidoException con el resultado adjunto si hay errores (las advertencias y las no
+     * verificables no frenan el envío). Con el valor por defecto (false) no hace nada.
+     */
+    private static function exigirReglasDeEvento(GGroupGesEve $raiz): void
+    {
+        if (!isset(self::$config) || !self::$config->validarEventosAntesDeEnviar) {
+            return;
+        }
+        $resultado = ValidadorEvento::validar($raiz);
+        if (!$resultado->esValido()) {
+            // desde() agrega la cantidad de errores y el primero (código, campo del MT, ruta y sugerencia).
+            throw DocumentoInvalidoException::desde($resultado, '[Sifen] RegistrarEvento: el sobre de eventos no cumple las reglas del SIFEN verificables sin red y no se envió (Config::$validarEventosAntesDeEnviar está activo)');
+        }
     }
 
     /**
@@ -667,6 +700,7 @@ class Sifen
             }
             $ids[] = $id;
         }
+        self::exigirReglasDeEvento($raiz);
 
         // Firma los eventos y realiza el envío al SIFEN
         try {

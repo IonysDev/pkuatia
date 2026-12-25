@@ -5,8 +5,9 @@
  *
  * Uso: php tools/generar-catalogos.php [--docs=<ruta al clon de ekuat-ia>]   (por defecto docs/sifen-ai)
  *
- * Cuándo correrlo: cada vez que cambien 08-errores-y-respuestas/*.md, 03-estructura-xml/campos-obligatorios.md o
- * 00-fuentes/xsd/DE_v150.xsd en ekuat-ia. tests/Unit/Resources/CatalogosSincroniaTest.php detecta la diferencia.
+ * Cuándo correrlo: cada vez que cambien 08-errores-y-respuestas/*.md, 03-estructura-xml/campos-obligatorios.md,
+ * 00-fuentes/xsd/DE_v150.xsd o los XSD de eventos (Evento_v150.xsd, Evento_Types_v150.xsd, siRecepEvento_v150.xsd) en
+ * ekuat-ia. tests/Unit/Resources/CatalogosSincroniaTest.php detecta la diferencia.
  */
 require_once __DIR__ . '/GeneradorCatalogos.php';
 

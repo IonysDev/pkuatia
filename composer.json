@@ -30,6 +30,9 @@
             "IonysDev\\Pkuatia\\Tests\\": "tests/"
         }
     },
+    "bin": [
+        "bin/pkuatia"
+    ],
     "scripts": {
         "test": "phpunit",
         "phpstan": "phpstan analyse --memory-limit=1G",
@@ -55,6 +58,7 @@
         "ext-zip": "*",
         "ext-bcmath": "*",
         "robrichards/xmlseclibs": "^4.0.2",
+        "phpseclib/phpseclib": "^3.0.60",
         "krowinski/bcmath-extended": "^7.0"
     },
     "require-dev": {

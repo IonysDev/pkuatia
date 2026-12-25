@@ -17,14 +17,14 @@ use IonysDev\Pkuatia\Core\Exceptions\ValidacionException;
  */
 class GCamSal extends BaseSifenField
 {
-    public string $dDirLocSal; //E921 Dirección del local de salida
-    public ?int $dNumCasSal; //E922 Número de casa de salida
-    public string $dComp1Sal; //E923 Complemento de dirección 1 salida
-    public string $dComp2Sal; //E924 Complemento de dirección 2 salida
-    public ?int $cDepSal; ///E925 Código del departamento del local de salida
-    public ?int $cDisSal; //E927 Código del distrito del local de salida
-    public ?int $cCiuSal; //E929 Código de la ciudad del local de salida
-    public string $dTelSal; /// E931 Teléfono de contacto del local de salida
+    public string $dDirLocSal; // E921 - 1-255 - 1-1 - Dirección del local de salida
+    public ?int $dNumCasSal;   // E922 - 1-6   - 1-1 - Número de casa de salida
+    public string $dComp1Sal;  // E923 - 1-255 - 0-1 - Complemento de dirección 1 salida
+    public string $dComp2Sal;  // E924 - 1-255 - 0-1 - Complemento de dirección 2 salida
+    public ?int $cDepSal;      // E925 - 1-2   - 1-1 - Código del departamento del local de salida
+    public ?int $cDisSal;      // E927 - 1-4   - 0-1 - Código del distrito del local de salida
+    public ?int $cCiuSal;      // E929 - 1-5   - 1-1 - Código de la ciudad del local de salida
+    public string $dTelSal;    // E931 - 6-15  - 0-1 - Teléfono de contacto del local de salida
 
     ///////////////////////////////////////////////////////////////////////
     ///SETTERS

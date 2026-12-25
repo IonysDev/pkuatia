@@ -1,0 +1,113 @@
+Archivo: (entrada estándar)
+Documento: rDE (Factura electrónica, CDC 01800000005001001000000122026011511234567891)
+Campos: 109
+
+rDE
+  dVerFor (AA002) = 150
+  DE (A001)
+    @Id (A002) = 01800000005001001000000122026011511234567891
+    dDVId (A003) = 1
+    dFecFirma (A004) = 2026-01-15T10:05:00
+    dSisFact (A005) = 1
+    gOpeDE (B001)
+      iTipEmi (B002) = 1
+      dDesTipEmi (B003) = Normal
+      dCodSeg (B004) = 123456789
+    gTimb (C001)
+      iTiDE (C002) = 1
+      dDesTiDE (C003) = Factura electrónica
+      dNumTim (C004) = 12345678
+      dEst (C005) = 001
+      dPunExp (C006) = 001
+      dNumDoc (C007) = 0000001
+      dFeIniT (C008) = 2024-01-01
+    gDatGralOpe (D001)
+      dFeEmiDE (D002) = 2026-01-15T10:00:00
+      gOpeCom (D010)
+        iTipTra (D011) = 1
+        dDesTipTra (D012) = Venta de mercadería
+        iTImp (D013) = 1
+        dDesTImp (D014) = IVA
+        cMoneOpe (D015) = PYG
+        dDesMoneOpe (D016) = Guarani
+      gEmis (D100)
+        dRucEm (D101) = 80000000
+        dDVEmi (D102) = 5
+        iTipCont (D103) = 2
+        dNomEmi (D105) = DE generado en ambiente de prueba - sin valor comercial ni fiscal
+        dDirEmi (D107) = Av. Principal
+        dNumCas (D108) = 100
+        cDepEmi (D111) = 1
+        dDesDepEmi (D112) = CAPITAL
+        cCiuEmi (D115) = 1
+        dDesCiuEmi (D116) = ASUNCION (DISTRITO)
+        dTelEmi (D117) = 021000000
+        dEmailE (D118) = emisor@example.com
+        gActEco (D130)
+          cActEco (D131) = 47190
+          dDesActEco (D132) = Comercio al por menor
+      gDatRec (D200)
+        iNatRec (D201) = 1
+        iTiOpe (D202) = 1
+        cPaisRec (D203) = PRY
+        dDesPaisRe (D204) = Paraguay
+        iTiContRec (D205) = 2
+        dRucRec (D206) = 80012345
+        dDVRec (D207) = 0
+        dNomRec (D211) = Cliente Receptor SA
+    gDtipDE (E001)
+      gCamFE (E010)
+        iIndPres (E011) = 1
+        dDesIndPres (E012) = Operación presencial
+      gCamCond (E600)
+        iCondOpe (E601) = 1
+        dDCondOpe (E602) = Contado
+        gPaConEIni (E605)
+          iTiPago (E606) = 1
+          dDesTiPag (E607) = Efectivo
+          dMonTiPag (E608) = 100000
+          cMoneTiPag (E609) = PYG
+          dDMoneTiPag (E610) = Guarani
+      gCamItem (E700)
+        dCodInt (E701) = PROD001
+        dDesProSer (E708) = Producto de ejemplo
+        cUniMed (E709) = 77
+        dDesUniMed (E710) = UNI
+        dCantProSer (E711) = 1
+        gValorItem (E720)
+          dPUniProSer (E721) = 100000
+          dTotBruOpeItem (E727) = 100000.00000000
+          gValorRestaItem (EA001)
+            dTotOpeItem (EA008) = 100000
+        gCamIVA (E730)
+          iAfecIVA (E731) = 1
+          dDesAfecIVA (E732) = Gravado IVA
+          dPropIVA (E733) = 100
+          dTasaIVA (E734) = 10
+          dBasGravIVA (E735) = 90909.09090909
+          dLiqIVAItem (E736) = 9090.90909091
+          dBasExe (E737) = 0
+    gTotSub (F001)
+      dSubExe (F002) = 0.00000000
+      dSubExo (F003) = 0
+      dSub5 (F004) = 0
+      dSub10 (F005) = 100000.00000000
+      dTotOpe (F008) = 100000.00000000
+      dTotDesc (F009) = 0.00000000
+      dTotDescGlotem (F033) = 0.00000000
+      dTotAntItem (F034) = 0.00000000
+      dTotAnt (F035) = 0.00000000
+      dPorcDescTotal (F010) = 0.00000000
+      dDescTotal (F011) = 0.00000000
+      dAnticipo (F012) = 0.00000000
+      dRedon (F013) = 0
+      dTotGralOpe (F014) = 100000
+      dIVA5 (F015) = 0
+      dIVA10 (F016) = 9090.90909091
+      dTotIVA (F017) = 9090.90909091
+      dBaseGrav5 (F018) = 0
+      dBaseGrav10 (F019) = 90909.09090909
+      dTBasGraIVA (F020) = 90909.09090909
+  Signature = firma XMLDSig de #01800000005001001000000122026011511234567891 (rsa-sha256); verificarla con pkuatia verificar-firma
+  gCamFuFD (J001)
+    dCarQR (J002) = https://ekuatia.set.gov.py/consultas-test/qr?nVersion=150&Id=01800000005001001000000122026011511234567891&dFeEmiDE=323032362d30312d31355431303a30303a3030&dRucRec=80012345&dTotGralOpe=100000&dTotIVA=9090.90909091&cItems=1&DigestValue=6b7a2b455a724755425438526833686d577432686c6139545a387a7870614a445a445945486e657678316b3d&IdCSC=0001&cHashQR=be00db1e171636321912c51f18d2597548c35a61df4d7da96c0580cf07bf3e04

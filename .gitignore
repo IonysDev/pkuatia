@@ -1,3 +1,10 @@
+# docs/ no se versiona, salvo PUBLICAR.md y las recetas ejecutables (Fase E, E6), que tampoco viajan en el paquete
+# (/docs export-ignore en .gitattributes). Va antes de las extensiones para que *.xml, *.pem, *.p12 y las demás sigan
+# ignoradas también dentro de docs/recetas: gana la última regla que coincide.
+/docs/**
+!/docs/PUBLICAR.md
+!/docs/recetas/
+!/docs/recetas/**
 *.pem
 *.p12
 *.pfx
@@ -12,9 +19,12 @@
 *.dat.*
 /.vscode
 /vendor
-/docs/**
-!/docs/PUBLICAR.md
-/.cursor
+# De .cursor/ se versiona solo la regla que remite a AGENTS.md (Fase E, E8); las demás reglas y la configuración local
+# de cada desarrollador siguen ignoradas. Tampoco viaja en el paquete (/.cursor export-ignore en .gitattributes).
+/.cursor/*
+!/.cursor/rules/
+/.cursor/rules/*
+!/.cursor/rules/pkuatia.mdc
 # composer.lock no se versiona en una librería: cada consumidor resuelve sus propias versiones.
 /composer.lock
 /memory

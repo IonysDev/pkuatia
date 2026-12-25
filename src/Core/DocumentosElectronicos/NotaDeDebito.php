@@ -67,9 +67,13 @@ class NotaDeDebito extends DocumentoElectronicoComercial
 
     /**
      * Genera y devuelve un objeto RDE que contiene todos los campos de este documento electrónico.
+     * Requiere los totales: calcTotSub() después del último addItem().
+     *
+     * @throws \IonysDev\Pkuatia\Core\Exceptions\CampoInvalidoException Si no se llamó a calcTotSub() (F001, validación 2350; hasta 0.3.1, Error de PHP).
      */
     public function notaDeDebitoToRDE(): RDE
     {
+        $this->exigirTotales(__FUNCTION__);
         $this->gDtipDE->gCamNCDE = $this->gCamNCDE;
         $this->gDtipDE->gCamItem = $this->items;
         $rde = $this->documentoElectronicoComercialToRDE();

@@ -14,17 +14,17 @@ use IonysDev\Pkuatia\Core\Exceptions\ValidacionException;
  */
 class RGeVeDescon
 {
-    // ID - DESCRIPCION- LONGITUD - OCURRENCIA
-    public string $Id;          // GED002 CDC del DE/DTE - 44- 1-1
-    public DateTime $dFecEmi;   // GED003 Fecha de emisión del DE - 19 - 1-1
-    public DateTime $dFecRecep; // GED004 Fecha Recepción DE - 19 - 1-1
-    public int $iTipRec;        // GED005 Tipo de Receptor - 1 - 1-1
-    public string $dNomRec;     // GED006 Nombre o Razón Social del Receptor del DE/DTE - 4-60 - 1-1
-    public string $dRucRec;     // GED007 Ruc del Receptor - 3-8 - 0-1
-    public int $dDVRec;         // GED008 Dígito verificador del RUC del contribuyente receptor - 1- 0-1
-    public int $dTipIDRec;      // GED009 Tipo de documento de identidad del receptor 1 - 0-1
-    public string $dNumID;      // GED010 Número de documento de identidad - 1-20 -0-1
-    public string $mOtEve;      // GED011 Motivo del Evento - 5-500 - 1-1
+    // ID - Longitud - Ocurrencia - Descripción
+    public string $Id;          // GED002 - 44    - 1-1 - CDC del DE/DTE
+    public DateTime $dFecEmi;   // GED003 - 19    - 1-1 - Fecha de emisión del DE
+    public DateTime $dFecRecep; // GED004 - 19    - 1-1 - Fecha Recepción DE
+    public int $iTipRec;        // GED005 - 1     - 1-1 - Tipo de Receptor
+    public string $dNomRec;     // GED006 - 4-60  - 1-1 - Nombre o Razón Social del Receptor del DE/DTE
+    public string $dRucRec;     // GED007 - 3-8   - 0-1 - Ruc del Receptor
+    public int $dDVRec;         // GED008 - 1     - 0-1 - Dígito verificador del RUC del contribuyente receptor
+    public int $dTipIDRec;      // GED009 - 1     - 0-1 - Tipo de documento de identidad del receptor
+    public string $dNumID;      // GED010 - 1-20  - 0-1 - Número de documento de identidad
+    public string $mOtEve;      // GED011 - 5-500 - 1-1 - Motivo del Evento
 
     ///////////////////////////////////////////////////////////////////////
     ///SETTERS

@@ -1,0 +1,39 @@
+{
+    "comando": "validar",
+    "archivo": "-",
+    "tipo": "rDE",
+    "documento": "rDE (Factura electrónica, CDC 01800000005001001000000122026011511234567891)",
+    "controles": [
+        "xsd-de",
+        "reglas-de"
+    ],
+    "valido": false,
+    "errores": [
+        {
+            "origen": "regla",
+            "codigo": "1000",
+            "campoMT": "A002",
+            "elemento": "Id",
+            "ruta": "DE",
+            "linea": null,
+            "mensaje": "CDC no correspondiente con las informaciones del XML",
+            "metodo": "DE::setId()",
+            "sugerencia": "Con el contenido actual el CDC sería 01800000009001001000000122026011511234567897: cambió algún campo que lo compone (tipo, RUC, establecimiento, punto, número, fecha, tipo de emisión o código de seguridad).",
+            "valor": "01800000005001001000000122026011511234567891"
+        },
+        {
+            "origen": "regla",
+            "codigo": "1253",
+            "campoMT": "D102",
+            "elemento": "dDVEmi",
+            "ruta": "DE.gDatGralOpe.gEmis",
+            "linea": null,
+            "mensaje": "Dígito Verificador del RUC del emisor incorrecto",
+            "metodo": "setEmisor() / setEmisorRUC()",
+            "sugerencia": "El dígito verificador calculado es 5. Ver setEmisor() / setEmisorRUC().",
+            "valor": 9
+        }
+    ],
+    "advertencias": [],
+    "noVerificables": []
+}

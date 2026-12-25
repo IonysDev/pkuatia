@@ -22,32 +22,32 @@ use IonysDev\Pkuatia\Core\Exceptions\ValidacionException;
 class RGEveNom
 {
     // ID       - DESCRIPCION                                      - LONGITUD   - OCURRENCIA
-    public string $id;         // GENFE002 - Identificador del DTE                            - 44         - 1-1
-    public string $mOtEve;     // GENFE003 - Motivo del evento                                - 5-500      - 1-1
-    public int $iNatRec;    // GENFE004 - Naturaleza del receptor                          - 1          - 1-1
-    public int $iTiOpe;     // GENFE027 - Tipo de operación                                - 1          - 1-1
-    public string $cPaisRec;   // GENFE005 - Código de país del receptor                      - 3          - 1-1
-    public string $dDesPaisRe; // GENFE006 - Descripción del país receptor                    - 4-50       - 1-1
-    public int $iTiContRec; // GENFE007 - Tipo de contribuyente receptor                   - 1          - 0-1
-    public string $dRucRec;    // GENFE008 - RUC del receptor                                 - 3-8        - 0-1
-    public int $dDVRec;     // GENFE009 - Dígito verificador  del RUC del receptor         - 1          - 0-1
-    public int $iTipIDRec;  // GENFE010 - Tipo de documento de identidad del receptor      - 1          - 0-1
-    public string $dDTipIDRec; // GENFE011 - Descripción del tipo de documento de identidad   - 9-41       - 0-1
-    public string $dNumIDRec;  // GENFE012 - Número de documento de identidad                 - 1-15       - 0-1
-    public string $dNomRec;    // GENFE013 - Nombre o razón  social del receptor del DTE      - 4-255      - 1-1
-    public string $dNomFanRec; // GENFE014 - Nombre de fantasía                               - 4-255      - 0-1
-    public string $dDirRec;    // GENFE015 - Dirección del receptor                           - 1-255      - 0-1
-    public int $dNumCasRec; // GENFE016 - Número de casa del receptor                      - 1-6        - 0-1
-    public int $cDepRec;    // GENFE017 - Código de departamento del receptor              - 1-2        - 0-1
-    public string $dDesDepRec; // GENFE018 - Descripción del departamento del receptor        - 6-16       - 0-1
-    public int $cDisRec;    // GENFE019 - Código de distrito del receptor                  - 1-4        - 0-1
-    public string $dDesDisRec; // GENFE020 - Descripción del distrito del receptor            - 1-30       - 0-1
-    public int $cCiuRec;    // GENFE021 - Código de ciudad del receptor                    - 1-5        - 0-1
-    public string $dDesCiuRec; // GENFE022 - Descripción de la ciudad del receptor            - 1-30       - 0-1
-    public string $dTelRec;    // GENFE023 - Número de teléfono del receptor                  - 6-15       - 0-1
-    public string $dCelRec;    // GENFE024 - Número de celular del receptor                   - 10-20      - 0-1
-    public string $dEmailRec;  // GENFE025 - Correo electrónico del receptor                  - 3-80       - 0-1
-    public string $dCodCliente;// GENFE026 - Código de cliente                                - 3-15       - 0-1
+    public string $id;          // GENFE002 - 44    - 1-1 - Identificador del DTE
+    public string $mOtEve;      // GENFE003 - 5-500 - 1-1 - Motivo del evento
+    public int $iNatRec;        // GENFE004 - 1     - 1-1 - Naturaleza del receptor
+    public int $iTiOpe;         // GENFE027 - 1     - 1-1 - Tipo de operación
+    public string $cPaisRec;    // GENFE005 - 3     - 1-1 - Código de país del receptor
+    public string $dDesPaisRe;  // GENFE006 - 4-50  - 1-1 - Descripción del país receptor
+    public int $iTiContRec;     // GENFE007 - 1     - 0-1 - Tipo de contribuyente receptor
+    public string $dRucRec;     // GENFE008 - 3-8   - 0-1 - RUC del receptor
+    public int $dDVRec;         // GENFE009 - 1     - 0-1 - Dígito verificador del RUC del receptor
+    public int $iTipIDRec;      // GENFE010 - 1     - 0-1 - Tipo de documento de identidad del receptor
+    public string $dDTipIDRec;  // GENFE011 - 9-41  - 0-1 - Descripción del tipo de documento de identidad
+    public string $dNumIDRec;   // GENFE012 - 1-20  - 0-1 - Número de documento de identidad
+    public string $dNomRec;     // GENFE013 - 4-255 - 1-1 - Nombre o razón social del receptor del DTE
+    public string $dNomFanRec;  // GENFE014 - 4-255 - 0-1 - Nombre de fantasía
+    public string $dDirRec;     // GENFE015 - 1-255 - 0-1 - Dirección del receptor
+    public int $dNumCasRec;     // GENFE016 - 1-6   - 0-1 - Número de casa del receptor
+    public int $cDepRec;        // GENFE017 - 1-2   - 0-1 - Código de departamento del receptor
+    public string $dDesDepRec;  // GENFE018 - 6-16  - 0-1 - Descripción del departamento del receptor
+    public int $cDisRec;        // GENFE019 - 1-4   - 0-1 - Código de distrito del receptor
+    public string $dDesDisRec;  // GENFE020 - 1-30  - 0-1 - Descripción del distrito del receptor
+    public int $cCiuRec;        // GENFE021 - 1-5   - 0-1 - Código de ciudad del receptor
+    public string $dDesCiuRec;  // GENFE022 - 1-30  - 0-1 - Descripción de la ciudad del receptor
+    public string $dTelRec;     // GENFE023 - 6-15  - 0-1 - Número de teléfono del receptor
+    public string $dCelRec;     // GENFE024 - 10-20 - 0-1 - Número de celular del receptor
+    public string $dEmailRec;   // GENFE025 - 3-80  - 0-1 - Correo electrónico del receptor
+    public string $dCodCliente; // GENFE026 - 3-15  - 0-1 - Código de cliente
 
     public const NATURALEZA_CONTRIBUYENTE = 1;
     public const NATURALEZA_NO_CONTRIBUYENTE = 2;

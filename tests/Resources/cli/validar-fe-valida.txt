@@ -1,0 +1,5 @@
+Archivo: (entrada estándar)
+Documento: rDE (Factura electrónica, CDC 01800000005001001000000122026011511234567891)
+Controles: XSD de producción (siRecepDE_v150.xsd) · reglas del DE (MT §12.4)
+
+Resultado: válido (sin errores).

@@ -15,14 +15,14 @@ use IonysDev\Pkuatia\Core\Exceptions\ValidacionException;
  */
 class GGrupSup
 {
-    public string $dNomCaj; ///E811 Nombre del cajero
+    public string $dNomCaj; // E811 - 1-20 - 0-1 - Nombre del cajero
     /** @deprecated 0.2.1 Parte entera del monto (E812 admite 4 decimales): usar getDEfectivoDecimal(). */
-    public int $dEfectivo; /// E812 Efectivo
+    public int $dEfectivo; // E812 - 1-15p(0-4) - 0-1 - Efectivo
     /** @deprecated 0.2.1 Parte entera del monto (E813 admite 4 decimales): usar getDVueltoDecimal(). */
-    public int $dVuelto; //E813 Vuelto
+    public int $dVuelto; // E813 - 1-6p(0-4) - 0-1 - Vuelto
     /** @deprecated 0.2.1 Parte entera del monto (E814 admite 4 decimales): usar getDDonacDecimal(). */
-    public int $dDonac; ///E814 Monto de la donación
-    public string $dDesDonac; ///E815 Descripción de la donación
+    public int $dDonac;       // E814 - 1-6p(0-4) - 0-1 - Monto de la donación
+    public string $dDesDonac; // E815 - 1-20      - 0-1 - Descripción de la donación
 
     // Montos exactos (dEfectivo tMontoBase4; dVuelto y dDonac tMontoBase6; hasta 4 decimales, DE_Types_v150.xsd).
     // Hasta 0.2.0 solo existían las propiedades int y los centavos se truncaban (Q-B10).
