@@ -5,7 +5,7 @@ Todos los cambios notables de PKuatia se documentan en este archivo.
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y el proyecto se adhiere (en lo posible) a [Versionado Semántico](https://semver.org/lang/es/).
 
-## [0.3.2] — No publicado
+## [0.3.2] — 2026-12-25
 
 Fase E del roadmap de la evaluación del 02/10/2026: herramientas y documentación para quien integra la librería y
 para los agentes de IA que trabajan con ella.
