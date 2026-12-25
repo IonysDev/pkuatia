@@ -1,0 +1,31 @@
+PKuatia {version} — herramienta de línea de comandos para SIFEN (e-Kuatia)
+
+Uso: pkuatia <comando> [argumentos] [opciones]
+
+Comandos:
+  validar          Valida un rDE o un sobre de eventos (XSD de producción y reglas del MT) o lista los rechazos de una respuesta del SIFEN.
+  verificar-firma  Verifica la firma de un rDE o de cada evento de un sobre: digest, firma, algoritmos y certificado.
+  inspeccionar     Muestra los campos de un rDE o de un sobre de eventos con su ID del MT, o lo que dice una respuesta del SIFEN.
+  campo            Busca un campo del MT por ID, elemento o texto: XSD, clase, setter, longitud, ocurrencia y validaciones.
+  codigo           Explica un código de respuesta del SIFEN: mensaje, regla del MT, campo y método de PKuatia.
+  version          Muestra la versión de PKuatia y la de PHP.
+  ayuda            Muestra esta ayuda o la de un comando (también: pkuatia <comando> --ayuda).
+
+Opciones de todos los comandos:
+  --json        Salida en JSON (para scripts y agentes); los errores de uso, como {"error": {...}}.
+  -h, --ayuda   Ayuda del comando (también --help).
+
+En los comandos que leen un XML, "-" en lugar del archivo lee la entrada estándar. La herramienta no lee la
+configuración, el certificado ni la red: los XSD de producción se cargan de las copias locales de PKuatia.
+
+Códigos de salida:
+  0  sin errores (válido, firma válida, encontrado)
+  1  errores de validación, rechazo del SIFEN o firma inválida
+  2  uso incorrecto, archivo ilegible o nada encontrado
+
+Ejemplos:
+  pkuatia validar factura-firmada.xml
+  pkuatia verificar-firma factura-firmada.xml --json
+  pkuatia codigo 1221
+  pkuatia campo E701
+  pkuatia ayuda validar

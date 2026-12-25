@@ -23,7 +23,7 @@ class GCamCarg
     public int $cUniMedTotPes;           // G054 - 1-5  - 0-1 - Unidad de medida del peso total de la mercadería
     public ?string $dDesUniMedTotPes = null; // G055 - 1-10 - 0-1 - Descripción de la unidad de medida del peso total de la mercadería
     public int $dTotPesMerc;             // G056 - 1-20 - 0-1 - Total peso de la mercadería;
-    public int $iCarCarga;               // G057 - 1-1  - 0-1 - Características de la  Carga
+    public int $iCarCarga;               // G057 - 1    - 0-1 - Características de la  Carga
     public ?string $dDesCarCarga     = null; // G058 - 1-50 - 0-1 - Descripción de las características de la carga
 
     ///////////////////////////////////////////////////////////////////////

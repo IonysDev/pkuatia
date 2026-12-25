@@ -1,0 +1,23 @@
+{
+    "comando": "codigo",
+    "codigo": "0160",
+    "entradas": [
+        {
+            "codigo": "0160",
+            "id": "AE01",
+            "mensaje": "XML malformado",
+            "estado": "R",
+            "grupo": "12.2.6 – Validaciones genéricas a los mensajes de entrada de los WS",
+            "regla": null,
+            "vigente": true,
+            "origen": "ws",
+            "fuente": "respuestas-ws.md:87",
+            "campoMT": null,
+            "elemento": null,
+            "metodo": null,
+            "verificableSinRed": null,
+            "motivoNoVerificable": null,
+            "nota": null
+        }
+    ]
+}

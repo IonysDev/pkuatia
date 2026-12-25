@@ -157,6 +157,113 @@ final class CatalogoValidacionesTest extends TestCase
         $this->assertSame(9, CatalogoValidaciones::elemento('gActEco')->maxOccurs);
     }
 
+    /**
+     * Fase E, E2 (Q-C7): elementos-evento.php, las declaraciones de Evento_v150.xsd alcanzables desde gGroupGesEve con el ID
+     * del MT de las tablas de campos de eventos-respuesta.md (dMotEv: GET003, eventos-respuesta.md:188, Evento_v150.xsd:272).
+     */
+    public function testElCatalogoDeElementosDeEventos(): void
+    {
+        $motivo = CatalogoValidaciones::elementoEvento('dMotEv');
+        $this->assertInstanceOf(InfoElemento::class, $motivo);
+        $this->assertSame('GET003', $motivo->campoMT);
+        $this->assertSame('trGeVeTr', $motivo->padre);
+        $this->assertSame('tdMotEv', $motivo->tipo);
+        $this->assertTrue($motivo->esObligatorio());
+        $this->assertSame('Evento_v150.xsd:272', $motivo->cita());
+
+        $raiz = CatalogoValidaciones::elementoEvento('gGroupGesEve');
+        $this->assertSame('GDE000', $raiz->campoMT);
+        $this->assertNull($raiz->padre);
+        $this->assertTrue($raiz->esGrupo);
+        $this->assertSame('siRecepEvento_v150.xsd:9', $raiz->cita(), 'la raíz se declara en el esquema del WS');
+        $this->assertSame(15, CatalogoValidaciones::elementoEvento('rGesEve')->maxOccurs);
+        $this->assertSame('GDE008', CatalogoValidaciones::elementoEvento('Signature')->campoMT);
+        $this->assertSame('choice', CatalogoValidaciones::elementoEvento('rGeVeTr')->contenedor);
+
+        // dNomChof: el catálogo guarda la ocurrencia del XSD de producción, la que valida (minOccurs="0" en
+        // Evento_v150.xsd:282); el MT dice 1-1 (eventos-respuesta.md:198) y es la que se documenta (criterio conservador), y
+        // la declaración es la de trGeVeTr, no la del tipo huérfano trGeDeVTr (Evento_v150.xsd:210, tipo fecHhmmss).
+        $chofer = CatalogoValidaciones::elementoEvento('dNomChof');
+        $this->assertSame(0, $chofer->minOccurs);
+        $this->assertSame('tdNomRec', $chofer->tipo);
+        $this->assertSame('GET013', $chofer->campoMT);
+        $this->assertCount(1, CatalogoValidaciones::ocurrenciasElementoEvento('dNomChof'));
+
+        // Un nombre repetido: sin padre, la primera declaración; con padre (elemento o tipo), la de ese evento.
+        $this->assertSame('trGeVeCan', CatalogoValidaciones::elementoEvento('Id')->padre);
+        $this->assertSame('GET002', CatalogoValidaciones::elementoEvento('Id', 'rGeVeTr')->campoMT);
+        $this->assertSame('GEN002', CatalogoValidaciones::elementoEvento('Id', 'trGeVeNotRec')->campoMT);
+        $this->assertSame(['trGeVeCan', 'trGeVeNotRec', 'trGeVeConf', 'trGeVeDisconf', 'trGeVeDescon', 'trGeVeEnd', 'trGeVeTr', 'trGEveNom'],
+            array_map(fn (InfoElemento $e) => $e->padre, CatalogoValidaciones::ocurrenciasElementoEvento('Id')));
+        $this->assertCount(1, CatalogoValidaciones::ocurrenciasElementoEvento('mOtEve', 'rGeVeInu'));
+        $this->assertNull(CatalogoValidaciones::elementoEvento('Id', 'rGeVeInu'), 'la inutilización no lleva Id');
+        $this->assertNull(CatalogoValidaciones::elementoEvento('noExiste'));
+        $this->assertSame([], CatalogoValidaciones::ocurrenciasElementoEvento('dNomChof', 'trGeDeVTr'), 'los tipos huérfanos no entran');
+
+        // Los catálogos no se mezclan: dNumTim es C004 en el DE y GEI002 en la inutilización.
+        $this->assertSame('C004', CatalogoValidaciones::campoMT('dNumTim'));
+        $this->assertSame('GEI002', CatalogoValidaciones::campoMTEvento('dNumTim'));
+        $this->assertStringStartsWith('DE_v150.xsd:', CatalogoValidaciones::elemento('dNumTim')->cita());
+        $this->assertNull(CatalogoValidaciones::elemento('dMotEv'), 'dMotEv no existe en el DE');
+    }
+
+    /** Fase E, E2: campoMTEvento() con y sin padre; ante un nombre ambiguo y sin padre devuelve null, nunca otro evento. */
+    public function testCampoMTEventoConYSinPadre(): void
+    {
+        $this->assertSame('GET003', CatalogoValidaciones::campoMTEvento('dMotEv'), 'único: no necesita padre');
+        $this->assertSame('GDE004', CatalogoValidaciones::campoMTEvento('dFecFirma'));
+        $this->assertSame('GEC001', CatalogoValidaciones::campoMTEvento('rGeVeCan'));
+        $this->assertSame('GDE007', CatalogoValidaciones::campoMTEvento('gGroupTiEvt'));
+
+        $this->assertSame('GEC002', CatalogoValidaciones::campoMTEvento('Id', 'rGeVeCan'), 'padre por nombre de elemento');
+        $this->assertSame('GEC002', CatalogoValidaciones::campoMTEvento('Id', 'trGeVeCan'), 'padre por nombre de tipo');
+        $this->assertSame('GET002', CatalogoValidaciones::campoMTEvento('Id', 'rGeVeTr'));
+        $this->assertSame('GEI008', CatalogoValidaciones::campoMTEvento('mOtEve', 'rGeVeInu'));
+        $this->assertSame('GDI004', CatalogoValidaciones::campoMTEvento('mOtEve', 'rGeVeDisconf'), 'el MT salta de GDI002 a GDI004');
+        $this->assertSame('GCO004', CatalogoValidaciones::campoMTEvento('dFecRecep', 'rGeVeConf'));
+        $this->assertSame('GEN011', CatalogoValidaciones::campoMTEvento('dTotalGs', 'rGeVeNotRec'));
+        $this->assertSame('GET001', CatalogoValidaciones::campoMTEvento('rGeVeTr', 'gGroupTiEvt'));
+        $this->assertSame('GET003', CatalogoValidaciones::campoMTEvento('dMotEv', 'rGeVeTr'));
+
+        foreach (['Id', 'mOtEve', 'dFecEmi', 'dFecRecep', 'iTipRec', 'dNomRec', 'dTotalGs'] as $ambiguo) {
+            $this->assertNull(CatalogoValidaciones::campoMTEvento($ambiguo), "$ambiguo es ambiguo sin padre");
+        }
+        $this->assertNull(CatalogoValidaciones::campoMTEvento('Id', 'rGEveNom'), 'la nominación no tiene tabla de campos en eventos-respuesta.md');
+        $this->assertNull(CatalogoValidaciones::campoMTEvento('dRucEmi'), 'el endoso tampoco');
+        $this->assertNull(CatalogoValidaciones::campoMTEvento('dSerieNum', 'rGeVeInu'), 'solo en el XSD');
+        $this->assertNull(CatalogoValidaciones::campoMTEvento('dMotEv', 'rGeVeCan'), 'dMotEv no está en la cancelación');
+        $this->assertNull(CatalogoValidaciones::campoMTEvento('noExiste'));
+        $this->assertNull(CatalogoValidaciones::campoMTEvento('Id', 'noExiste'));
+    }
+
+    /** Fase E, E2: los tipos huérfanos y las diferencias MT↔XSD quedan en listas aparte del catálogo. */
+    public function testElCatalogoDeEventosDejaAparteHuerfanosYDiferencias(): void
+    {
+        $datos = require __DIR__ . '/../../../src/Resources/codigos/elementos-evento.php';
+        $this->assertSame(['xsd' => 'Evento_v150.xsd', 'linea' => 192], $datos['huerfanos']['trGeDeVTr']);
+        $this->assertSame('Evento_Types_v150.xsd', $datos['huerfanos']['tdTiGDE']['xsd'], 'GDE006 dTiGDE, eliminado en v150');
+        $this->assertArrayHasKey('tdNomChof', $datos['huerfanos'], 'dNomChof se declara con tdNomRec');
+        foreach (['tgGroupEvtRecep', 'tgGroupEvtEmi', 'tgGroupEvtSet', 'trGeVeOA', 'trGeVeRetAce'] as $tipo) {
+            $this->assertArrayHasKey($tipo, $datos['huerfanos'], $tipo);
+            $this->assertArrayNotHasKey($tipo, $datos['tipos'], $tipo);
+        }
+        $claves = ['nombre', 'nombreOriginal', 'tipo', 'minOccurs', 'maxOccurs', 'padre', 'contenedor', 'linea', 'campoMT', 'esGrupo', 'xsd'];
+        foreach ($datos['elementos'] as $nombre => $ocurrencias) {
+            foreach ($ocurrencias as $o) {
+                $this->assertSame($claves, array_keys($o), "$nombre: formato de elementos-de más 'xsd'");
+                $this->assertArrayNotHasKey((string) $o['padre'], $datos['huerfanos'], "$nombre cuelga de un tipo huérfano");
+            }
+        }
+
+        $porTipo = array_count_values(array_column($datos['diferencias'], 'tipo'));
+        ksort($porTipo);
+        $this->assertSame(['atributo' => 1, 'eliminado' => 1, 'fuera-del-sobre' => 21, 'ocurrencia' => 2, 'solo-en-xsd' => 3], $porTipo);
+        $ocurrencia = array_values(array_filter($datos['diferencias'], fn (array $d) => $d['tipo'] === 'ocurrencia'));
+        $this->assertSame(['GET013', 'GET025'], array_column($ocurrencia, 'id'));
+        $this->assertSame(['eventos-respuesta.md:198', 'Evento_v150.xsd:282'], [$ocurrencia[0]['mt'], $ocurrencia[0]['xsd']]);
+        $this->assertSame(['dSerieNum', 'rGeVeEnd', 'rGEveNom'], array_column(array_filter($datos['diferencias'], fn (array $d) => $d['tipo'] === 'solo-en-xsd'), 'elemento'));
+    }
+
     public function testElMapaDeMetodosOrientaAlProgramador(): void
     {
         $this->assertStringContainsString('setTimbrado', CatalogoValidaciones::metodoPkuatia('C004'));

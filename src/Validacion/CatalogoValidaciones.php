@@ -9,8 +9,9 @@ use IonysDev\Pkuatia\Core\Constants\CodigoResultadoWS;
  *
  * Los datos viven en src/Resources/codigos/*.php, generados desde ekuat-ia con tools/generar-catalogos.php:
  * validaciones-de.php (MT §12.4: 282 validaciones vigentes del DE y las eliminadas en v150), validaciones-evento.php
- * (MT §11.6), respuestas-ws.php (MT §12.2 y §12.3) y elementos-de.php (DE_v150.xsd fiel con el ID del MT de cada
- * elemento). campos-metodos.php, mantenido a mano, dice con qué método de PKuatia se informa cada campo del MT.
+ * (MT §11.6), respuestas-ws.php (MT §12.2 y §12.3), elementos-de.php (DE_v150.xsd fiel con el ID del MT de cada
+ * elemento) y elementos-evento.php (Evento_v150.xsd fiel, lo alcanzable desde gGroupGesEve, con el ID del MT por
+ * evento; desde 0.3.2). campos-metodos.php, mantenido a mano, dice con qué método de PKuatia se informa cada campo del MT.
  *
  * Uso típico: ante un rechazo, `CatalogoValidaciones::describir($respuesta->getCodigo())` devuelve la regla que
  * falló, el campo del MT y el método que lo carga.
@@ -170,6 +171,44 @@ final class CatalogoValidaciones
         return self::elemento($elemento)?->campoMT;
     }
 
+    /**
+     * Primera declaración de un elemento del sobre de eventos (elementos-evento.php: Evento_v150.xsd, solo lo alcanzable
+     * desde gGroupGesEve), o null si no existe. $padre es el elemento que lo contiene ("rGeVeTr") o su tipo complejo
+     * ("trGeVeTr") y elige la declaración de ese evento. Sin $padre devuelve la primera en el orden del XSD, aunque el
+     * nombre se repita en otros eventos ("Id", "mOtEve", "dFecRecep"…): para esos conviene pasar $padre o mirar
+     * ocurrenciasElementoEvento(). InfoElemento::cita() da "Evento_v150.xsd:NNN". Nuevo en 0.3.2 (Fase E, E2).
+     */
+    public static function elementoEvento(string $nombre, ?string $padre = null): ?InfoElemento
+    {
+        return self::ocurrenciasElementoEvento($nombre, $padre)[0] ?? null;
+    }
+
+    /**
+     * Todas las declaraciones de un elemento del sobre de eventos, en el orden del XSD; con $padre (elemento o tipo que lo
+     * contiene), solo las de ese padre. Nuevo en 0.3.2.
+     *
+     * @return list<InfoElemento>
+     */
+    public static function ocurrenciasElementoEvento(string $nombre, ?string $padre = null): array
+    {
+        return array_map([self::class, 'infoElemento'], self::ocurrenciasEvento($nombre, $padre));
+    }
+
+    /**
+     * ID del MT de un elemento del sobre de eventos (p. ej. "dMotEv" → "GET003"), según las tablas de campos de
+     * eventos-respuesta.md. Un mismo nombre tiene IDs distintos según el evento ("Id" es GEC002 en rGeVeCan y GET002 en
+     * rGeVeTr): $padre, el elemento que lo contiene ("rGeVeTr") o su tipo ("trGeVeTr"), lo desambigua.
+     *
+     * Sin $padre devuelve el ID solo si todas las declaraciones del nombre tienen el mismo; si difieren (ambiguo, p. ej.
+     * "Id" o "mOtEve") devuelve null, nunca el ID de otro evento. También null si el elemento no está en el sobre o no
+     * tiene fila en las tablas del MT (los de rGeVeEnd y rGEveNom). Nuevo en 0.3.2 (Fase E, E2).
+     */
+    public static function campoMTEvento(string $elemento, ?string $padre = null): ?string
+    {
+        $ids = array_values(array_unique(array_map(static fn (array $o): string => (string) $o['campoMT'], self::ocurrenciasEvento($elemento, $padre))));
+        return count($ids) === 1 && $ids[0] !== '' ? $ids[0] : null;
+    }
+
     /** Método de PKuatia con el que se informa un campo del MT (p. ej. "C004" → "setTimbrado()…"), o null. */
     public static function metodoPkuatia(string $idMT): ?string
     {
@@ -189,8 +228,29 @@ final class CatalogoValidaciones
 
     private static function infoElemento(array $o): InfoElemento
     {
-        return new InfoElemento($o['nombre'], $o['nombreOriginal'], $o['tipo'], $o['minOccurs'], $o['maxOccurs'], $o['padre'],
+        $info = new InfoElemento($o['nombre'], $o['nombreOriginal'], $o['tipo'], $o['minOccurs'], $o['maxOccurs'], $o['padre'],
             $o['contenedor'], $o['linea'], $o['campoMT'], $o['esGrupo']);
+        return isset($o['xsd']) ? $info->conXsd($o['xsd']) : $info;
+    }
+
+    /**
+     * Declaraciones (arreglos de elementos-evento.php) de un nombre; con $padre, las que cuelgan de ese tipo o del tipo del
+     * elemento $padre (los hijos de rGeVeTr cuelgan de trGeVeTr; los de un tipo en línea, del nombre del elemento).
+     *
+     * @return list<array>
+     */
+    private static function ocurrenciasEvento(string $nombre, ?string $padre): array
+    {
+        $elementos = self::datos('elementos-evento')['elementos'];
+        $todas = $elementos[$nombre] ?? [];
+        if ($padre === null) {
+            return $todas;
+        }
+        $padres = [$padre];
+        foreach ($elementos[$padre] ?? [] as $o) {
+            $padres[] = $o['tipo'] ?? $o['nombre'];
+        }
+        return array_values(array_filter($todas, static fn (array $o): bool => in_array($o['padre'], $padres, true)));
     }
 
     private static function normalizar(int|string $codigo): ?string

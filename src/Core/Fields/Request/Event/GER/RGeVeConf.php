@@ -15,10 +15,10 @@ use IonysDev\Pkuatia\Core\Exceptions\ValidacionException;
  */
 class RGeVeConf
 {
-    // ID - DESCRIPCION- LONGITUD - OCURRENCIA
-    public string $Id;        // GCO002 CDC del DTE 44- 1-1
-    public int $iTipConf;  // GCO003 Tipo de Conformidad - 1 - 1-1
-    public DateTime $dFecRecep; // GCO004 Fecha Estimada de Recepción - 19 -0-1
+    // ID - Longitud - Ocurrencia - Descripción
+    public string $Id;          // GCO002 - 44 - 1-1 - CDC del DTE
+    public int $iTipConf;       // GCO003 - 1  - 1-1 - Tipo de Conformidad
+    public DateTime $dFecRecep; // GCO004 - 19 - 0-1 - Fecha Estimada de Recepción
 
 
     ///////////////////////////////////////////////////////////////////////

@@ -1,0 +1,13 @@
+E701 · dCodInt (en gCamItem)
+  Descripción: Código interno
+  Documento:   DE (DE_v150.xsd)
+  XSD:         DE_v150.xsd:870 (tgCamItem)
+  Clase:       IonysDev\Pkuatia\Core\Fields\DE\E\GCamItem
+  Propiedad:   $dCodInt (string)
+  Setter:      setDCodInt()
+  Getter:      getDCodInt()
+  Builder:     addItem()
+  Longitud:    1-50
+  Ocurrencia:  1-1
+  (longitud y ocurrencia documentadas con el criterio conservador XSD↔MT; la validación acepta lo que acepta el XSD)
+  Validaciones: ninguna en el catálogo

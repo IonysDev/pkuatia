@@ -1,7 +1,7 @@
 <?php
 
 // ekuat-ia 00-fuentes/xsd/DE_v150.xsd (copia fiel, líneas citables) + 03-estructura-xml/campos-obligatorios.md (ID del MT)
-// ekuat-ia @ dad0ee3
+// ekuat-ia @ 536d01d
 // Generado por tools/generar-catalogos.php. NO EDITAR A MANO.
 
 return [

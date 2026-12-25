@@ -61,6 +61,11 @@ class Config
     // tocar la red y lanzan DocumentoInvalidoException si no cumple. Por defecto false: nada cambia. Nuevo en 0.3.0 (C7).
     public bool $validarXsdAntesDeEnviar = false;
 
+    // Con true, RegistrarEvento() y sus atajos (CancelarDE(), InutilizarNumeros(), ConformarDE()…) aplican las reglas de
+    // eventos verificables sin red (Sifen::ValidarEvento()) antes de firmar y lanzan DocumentoInvalidoException si hay
+    // errores. Por defecto false: nada cambia. Nuevo en 0.3.2 (Fase E, E4).
+    public bool $validarEventosAntesDeEnviar = false;
+
     /**
      * Normaliza el formato de certificado a un valor interno soportado.
      * Acepta "pem", "p12" y "pfx" (P12 y PFX son PKCS#12). Es idempotente: admite también los
@@ -169,6 +174,9 @@ class Config
         }
         if (isset($config->validarXsdAntesDeEnviar)) {
             $res->validarXsdAntesDeEnviar = filter_var($config->validarXsdAntesDeEnviar, FILTER_VALIDATE_BOOLEAN);
+        }
+        if (isset($config->validarEventosAntesDeEnviar)) {
+            $res->validarEventosAntesDeEnviar = filter_var($config->validarEventosAntesDeEnviar, FILTER_VALIDATE_BOOLEAN);
         }
 
         return $res;
@@ -388,6 +396,23 @@ class Config
     public function setValidarXsdAntesDeEnviar(bool $validarXsdAntesDeEnviar): self
     {
         $this->validarXsdAntesDeEnviar = $validarXsdAntesDeEnviar;
+
+        return $this;
+    }
+
+    /**
+     * Activa (true) las reglas de eventos verificables sin red antes de enviar: RegistrarEvento() y sus atajos validan
+     * el sobre con Sifen::ValidarEvento() antes de firmarlo y lanzan DocumentoInvalidoException, con el
+     * ResultadoValidacion adjunto, si hay errores (las advertencias y las reglas no verificables no frenan el envío).
+     * Por defecto false (opt-in). Se aplica en el siguiente Sifen::Init(). Nuevo en 0.3.2.
+     *
+     * @param bool $validarEventosAntesDeEnviar
+     *
+     * @return self
+     */
+    public function setValidarEventosAntesDeEnviar(bool $validarEventosAntesDeEnviar): self
+    {
+        $this->validarEventosAntesDeEnviar = $validarEventosAntesDeEnviar;
 
         return $this;
     }

@@ -15,11 +15,11 @@ use IonysDev\Pkuatia\Core\Exceptions\ValidacionException;
  */
 class REve
 {
-    // ID - DESCRIPCION- LONGITUD - OCURRENCIA
-    public int $Id;          // GDE003 - Identificador del evento - ATRIBUTO DEL CAMPO - 1-10 - 1-1
-    public DateTime $dFecFirma;   // GDE004 - Fecha y Hora del firmado - 19 - 1-1
-    public int $dVerFor;     // GDE005 - Versión del formato - 3 - 1-1
-    public GGroupTiEvt $gGroupTiEvt;  // GDE007 - Grupo de campos del tipo de evento X - 1-1
+    // ID - Longitud - Ocurrencia - Descripción
+    public int $Id;                  // GDE003 - 1-10 - 1-1 - Identificador del evento (atributo Id)
+    public DateTime $dFecFirma;      // GDE004 - 19   - 1-1 - Fecha y Hora del firmado
+    public int $dVerFor;             // GDE005 - 3    - 1-1 - Versión del formato
+    public GGroupTiEvt $gGroupTiEvt; // GDE007 - G    - 1-1 - Grupo de campos del tipo de evento
 
     ///Setters
 

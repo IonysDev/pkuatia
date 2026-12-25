@@ -38,8 +38,9 @@ abstract class ConjuntoDeReglas
     }
 
     /**
-     * Como regla(), para un código que todavía no está en errores-validacion.md (p. ej. 1921 de la NT-013): usa el
-     * catálogo si lo tiene y, si no, el mensaje y el campo del MT indicados.
+     * Como regla(), para un código que todavía no está en errores-validacion.md: usa el catálogo si lo tiene y, si no, el
+     * mensaje y el campo del MT indicados. Ninguna regla de la librería lo usa desde 0.3.2: 1921 (NT-013), el último
+     * caso, está en el catálogo desde ekuat-ia dad0ee3 y se declara con regla() (Fase E, E1).
      */
     protected static function reglaConMensaje(ResultadoValidacion $r, bool $condicion, string $codigo, string $campo, string $mensaje, string $elemento, string $ruta, mixed $valor = null, ?string $detalle = null): void
     {

@@ -13,7 +13,7 @@
  */
 
 $finder = (new PhpCsFixer\Finder())
-    ->in([__DIR__ . '/src', __DIR__ . '/tests', __DIR__ . '/test', __DIR__ . '/tools'])
+    ->in([__DIR__ . '/src', __DIR__ . '/tests', __DIR__ . '/test', __DIR__ . '/tools', __DIR__ . '/docs/recetas'])
     ->notPath('#^Resources/codigos/#') // catálogos generados por tools/generar-catalogos.php: no se formatean a mano
     ->name('*.php');
 

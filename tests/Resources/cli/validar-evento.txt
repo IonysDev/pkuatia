@@ -1,0 +1,16 @@
+Archivo: (entrada estándar)
+Documento: sobre de eventos (1 evento: rGeVeCan)
+Controles: XSD de producción (siRecepEvento_v150.xsd) · reglas de eventos (MT §11.6)
+
+No verificables sin red (3), no cambian el resultado:
+  - 4002 · GEC002: CDC no existente en el SIFEN
+    Motivo: Depende de que el CDC esté aprobado en el SIFEN.
+    Ruta: gGroupGesEve.rGesEve[1].rEve.gGroupTiEvt.rGeVeCan
+  - 4003 · GEC002: CDC ya se encuentra con el mismo evento solicitado
+    Motivo: Depende de los eventos ya registrados sobre el CDC en el SIFEN.
+    Ruta: gGroupGesEve.rGesEve[1].rEve.gGroupTiEvt.rGeVeCan
+  - 4009 · GDE004: Plazo de solicitud de cancelación de una FE extemporáneo
+    Motivo: El plazo de 48 h para cancelar una FE se cuenta desde la aprobación en el SIFEN, un dato que el evento no trae.
+    Ruta: gGroupGesEve.rGesEve[1].rEve.gGroupTiEvt.rGeVeCan
+
+Resultado: válido (sin errores).

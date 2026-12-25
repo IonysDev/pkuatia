@@ -66,7 +66,8 @@ Requisitos: PHP ≥ 8.1, extensiones `soap`, `dom`, `openssl`, `zip`, `bcmath`, 
 
 ```bash
 # Lint de sintaxis (Linux/macOS; en Windows, php -l archivo por archivo o confiar en el CI)
-find src test tests tools -name '*.php' -print0 | xargs -0 -n1 php -l
+find src test tests tools docs/recetas -name '*.php' -print0 | xargs -0 -n1 php -l
+php -l bin/pkuatia
 
 # Suite PHPUnit (tests/Unit/)
 composer test
@@ -97,19 +98,51 @@ entradas a la baseline salvo que las justifique en su descripción, y nunca para
 
 ### Tests que dependen de `docs/sifen-ai`
 
-Tres tests comparan lo versionado con el repositorio de documentación del SIFEN
-[ekuat-ia](https://github.com/abiliomp/ekuat-ia): `XsdResourcesTest` (los XSD de `src/Resources/xsd/`),
-`CatalogosSincroniaTest` (los catálogos de `src/Resources/codigos/`, generados con `tools/generar-catalogos.php`) y
-`RespuestasWsSincroniaTest` (las capturas de `tests/Resources/sifen/respuestas-ws/`). Buscan el clon en
-`docs/sifen-ai` (carpeta ignorada por git) y **se omiten si no existe**, así que en el CI no corren. Para correrlos:
+Cuatro clases de tests comparan lo versionado con [ekuat-ia](https://github.com/abiliomp/ekuat-ia), el repositorio
+de documentación del SIFEN del que salen los catálogos y con el que se comparan los XSD y las capturas. Buscan su clon
+en `docs/sifen-ai` (carpeta ignorada por git) y, si no está, **omiten** la parte que lo necesita; el resto de cada
+clase corre siempre. En el CI no hay clon, así que esa parte no corre allí: se corre en local antes de cada release
+([docs/PUBLICAR.md](docs/PUBLICAR.md#antes-de-publicar)).
+
+| Clase | Qué compara con ekuat-ia | Qué se omite sin el clon | Si falla |
+|---|---|---|---|
+| `XsdResourcesTest` | Los 11 XSD de `src/Resources/xsd/` con los de `04-schemas-xsd/validacion-local/`, sin contar los finales de línea. | `testLasCopiasCoincidenConEkuatIa` | Copiar de nuevo los XSD desde `validacion-local/` (ver "Mantenimiento" en [src/Resources/xsd/README.md](src/Resources/xsd/README.md#mantenimiento)). |
+| `CatalogosSincroniaTest` | Los catálogos que escribe `tools/generar-catalogos.php` (`validaciones-de`, `validaciones-evento`, `respuestas-ws`, `elementos-de` y `elementos-evento`), regenerados en memoria desde el clon, con los de `src/Resources/codigos/`; también cuántas entradas da el generador y que cada fila de las tablas de campos de eventos esté en el catálogo o en sus diferencias. | Toda la clase (se omite en `setUp()`). | `php tools/generar-catalogos.php` y revisar el diff antes de commitear; después, `php tools/generar-catalogo-campos.php`, porque `campos.php` se arma con `elementos-de.php` y `elementos-evento.php`. Si lo que cambió es la cantidad de entradas, actualizar las cuentas de `testElGeneradorCuentaLoEsperado`, con el commit de ekuat-ia que las explica en el comentario. |
+| `RespuestasWsSincroniaTest` | Las capturas de `tests/Resources/sifen/respuestas-ws/` con las de `06-ejemplos/respuestas-ws/`: el mismo conjunto de archivos y el mismo contenido, sin contar los finales de línea. | `testLasCopiasCoincidenConEkuatIa` | Copiar de nuevo desde ekuat-ia. Una carpeta de capturas que el clon todavía no tiene deja el test incompleto, no rojo, hasta que ekuat-ia la commitee. |
+| `CatalogoCamposSincroniaTest` | Los comentarios de las propiedades de `src/Core/Fields` (ID, longitud y ocurrencia) con las tablas de campos del MT de ekuat-ia. | `testLosComentariosCoincidenConLasTablasDelMtDeEkuatIa`; los demás tests de la clase corren siempre, también en el CI. | `php tools/generar-catalogo-campos.php` lista cada comentario que no coincide, con el que propone, y no escribe nada: corregir los comentarios y volver a correrlo para regenerar `campos.php`. |
+
+Para correrlos, cloná ekuat-ia en `docs/sifen-ai`, ponelo en el commit que citan los catálogos (ver abajo) y corré la
+suite completa:
 
 ```bash
 git clone https://github.com/abiliomp/ekuat-ia docs/sifen-ai
 composer test
 ```
 
-Si `CatalogosSincroniaTest` falla porque ekuat-ia cambió, regenerá los catálogos con
-`php tools/generar-catalogos.php` y revisá el diff antes de commitear.
+La corrida vale si el resumen de PHPUnit no informa tests omitidos (`Skipped`) ni incompletos (`Incomplete`):
+cualquiera de los dos quiere decir que una parte de estos tests no corrió.
+
+#### En qué commit de ekuat-ia
+
+Los catálogos citan en su cabecera el commit de ekuat-ia del que salieron: `tools/generar-catalogos.php` escribe
+`// ekuat-ia @ <commit>` en cada uno, y es el mismo en todos. Los tests comparan contra lo que haya en el clon, así que
+el resultado que vale es el de ese commit:
+
+```bash
+grep -h "ekuat-ia @" src/Resources/codigos/*.php   # el commit que citan los catálogos
+git -C docs/sifen-ai fetch                         # si el clon ya existía
+git -C docs/sifen-ai checkout <commit>
+git -C docs/sifen-ai log -1 --oneline              # dónde quedó el clon
+```
+
+**Ese commit puede no estar todavía en GitHub.** ekuat-ia es un repositorio aparte, que se publica a su propio ritmo,
+y los catálogos pueden salir de un commit que todavía no se publicó. Entonces `checkout` responde
+`pathspec '<commit>' did not match any file(s) known to git` y el clon se queda en el último commit publicado. Los
+tests corren igual contra ese commit, pero lo que haya cambiado en ekuat-ia entre los dos puede fallar sin que sea un
+defecto de PKuatia: catálogos regenerados que no coinciden, cuentas distintas en `testElGeneradorCuentaLoEsperado` o
+un archivo de capturas distinto. Esas fallas no se corrigen regenerando ni copiando desde el commit publicado: los
+catálogos, los XSD y las capturas volverían atrás. La corrida completa, sin omitidos ni fallas, la hace el mantenedor
+antes de cada release, con el clon en el commit citado.
 
 ### Capturas reales del SIFEN
 
@@ -153,7 +186,8 @@ mayúsculas o un parámetro opcional nuevo al final no cuentan como remoción).
 
 ## Publicar releases
 
-Los pasos de Packagist y etiquetado SemVer son manuales del mantenedor: ver [docs/PUBLICAR.md](docs/PUBLICAR.md).
+Los pasos de Packagist y etiquetado SemVer son manuales del mantenedor, incluida la corrida local de los tests de
+sincronía con ekuat-ia antes del PR a `main`: ver [docs/PUBLICAR.md](docs/PUBLICAR.md).
 
 ## Seguridad
 

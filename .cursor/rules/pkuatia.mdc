@@ -1,0 +1,9 @@
+---
+description: PKuatia (SIFEN, facturación electrónica de Paraguay) — reglas para agentes en AGENTS.md
+alwaysApply: true
+---
+
+Antes de usar, corregir o ampliar PKuatia, leé y seguí `AGENTS.md`, en la raíz del repositorio. Es la única fuente de
+las reglas para agentes: el flujo de un documento, las reglas que el SIFEN no perdona, cómo corregir un rechazo y, para
+quien trabaja en el repositorio, los comandos, las reglas, las minas, el orden de autoridad de las fuentes y el manejo
+de secretos. Las reglas nuevas van en `AGENTS.md`, no en este archivo.

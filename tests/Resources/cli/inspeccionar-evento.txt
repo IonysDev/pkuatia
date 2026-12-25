@@ -1,0 +1,15 @@
+Archivo: (entrada estándar)
+Documento: sobre de eventos (1 evento: rGeVeCan)
+Campos: 11
+
+gGroupGesEve (GDE000)
+  rGesEve (GDE001)
+    rEve (GDE002)
+      @Id (GDE003) = 1
+      dFecFirma (GDE004) = 2026-01-16T09:00:00
+      dVerFor (GDE005) = 150
+      gGroupTiEvt (GDE007)
+        rGeVeCan (GEC001)
+          Id (GEC002) = 01800000005001001000000122026011517391544290
+          mOtEve (GEC003) = Cancelación de prueba unitaria
+    Signature = firma XMLDSig de #1 (rsa-sha256); verificarla con pkuatia verificar-firma

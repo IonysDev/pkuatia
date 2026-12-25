@@ -15,14 +15,14 @@ use IonysDev\Pkuatia\Core\Exceptions\ValidacionException;
 class RGeVeInu
 {
     //RAIZ - DESCRIPCION- LONGITUD - OCURRENCIA
-    public int $dNumTim;   // GEI002 - Número del Timbrado - 8 - 1-1
-    public string $dEst;      // GEI003 - Establecimiento - 3 - 1-1
-    public string $dPunExp;   // GEI004 - Punto de expedición 3 -1-1
-    public string $dNumIn;    // GEI005 - Número Inicio del rango del documento - 7 - 1-1
-    public string $dNumFin;   // GEI006 - Número Final del rango del documento - 7 - 1-1
-    public int $iTiDE;     // GEI007 - Tipo de Documento Electrónico  -1-2 - 1-1
-    public string $mOtEve;    // GEI008 - Motivo del Evento 5-500 - 1-1
-    public string $dSerieNum; // GEI009 - Serie del número del documento: OCURRENCIA - 2 - 0-1
+    public int $dNumTim;      // GEI002 - 8     - 1-1 - Número del Timbrado
+    public string $dEst;      // GEI003 - 3     - 1-1 - Establecimiento
+    public string $dPunExp;   // GEI004 - 3     - 1-1 - Punto de expedición
+    public string $dNumIn;    // GEI005 - 7     - 1-1 - Número Inicio del rango del documento
+    public string $dNumFin;   // GEI006 - 7     - 1-1 - Número Final del rango del documento
+    public int $iTiDE;        // GEI007 - 1-2   - 1-1 - Tipo de Documento Electrónico
+    public string $mOtEve;    // GEI008 - 5-500 - 1-1 - Motivo del Evento
+    public string $dSerieNum; // GEI009 - 2     - 0-1 - Serie del número del documento
 
     ///////////////////////////////////////////////////////////////////////
     // Setters

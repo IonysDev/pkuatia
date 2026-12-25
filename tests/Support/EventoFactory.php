@@ -12,10 +12,14 @@ use IonysDev\Pkuatia\Core\Fields\Request\Event\GDE\REve;
 use IonysDev\Pkuatia\Core\Fields\Request\Event\GDE\RGesEve;
 use IonysDev\Pkuatia\Core\Fields\Request\Event\GDE\RGEveNom;
 use IonysDev\Pkuatia\Core\Fields\Request\Event\GDE\RGeVeCan;
+use IonysDev\Pkuatia\Core\Fields\Request\Event\GDE\RGeVeInu;
 use IonysDev\Pkuatia\Core\Fields\Request\Event\GDE\RGeVeTr;
 use IonysDev\Pkuatia\Core\Fields\Request\Event\GER\RGeVeConf;
 use IonysDev\Pkuatia\Core\Fields\Request\Event\GER\RGeVeDescon;
+use IonysDev\Pkuatia\Core\Fields\Request\Event\GER\RGeVeDisconf;
+use IonysDev\Pkuatia\Core\Fields\Request\Event\GER\RGeVeNotRec;
 use IonysDev\Pkuatia\Helpers\SignHelper;
+use IonysDev\Pkuatia\Utils\RucUtils;
 
 /**
  * Sobres de eventos (gGroupGesEve > rGesEve > rEve[@Id] > gGroupTiEvt > evento) con datos ficticios,
@@ -23,7 +27,10 @@ use IonysDev\Pkuatia\Helpers\SignHelper;
  */
 final class EventoFactory
 {
-    public const CDC = '01800000005001001000000122026011517391544291';
+    // Hasta 0.3.1 terminaba en 1, un dígito verificador inválido (el módulo 11 de los 43 primeros es 0): el validador de
+    // reglas de eventos (E4) lo marca con 4001/4102/4151/4201/4252. DocumentoFactory::CDC_ASOCIADO conserva el valor
+    // viejo porque forma parte de la línea base de serialización del DE.
+    public const CDC = '01800000005001001000000122026011517391544290';
 
     public static function fecha(): DateTime
     {
@@ -139,6 +146,69 @@ final class EventoFactory
         $ev->setDNroMatVeh($matricula);
         $gti = new GGroupTiEvt();
         $gti->setRGeVeTr($ev);
+        return $gti;
+    }
+
+    /** Actualización de transporte: motivo 3 = cambio del transportista, contribuyente (1, con RUC) o no (2, con documento). */
+    public static function transporteCambioTransportista(int $naturaleza = 1, string $cdc = self::CDC): GGroupTiEvt
+    {
+        $ev = new RGeVeTr();
+        $ev->setId($cdc);
+        $ev->setDMotEv(3);
+        $ev->setINatTrans($naturaleza);
+        $ev->setDNomTrans('Transportes del Sur S.A.');
+        if ($naturaleza === 1) {
+            $ev->setDRucTrans('80000005');
+            $ev->setDDVTrans(RucUtils::CalcDV('80000005'));
+        } else {
+            $ev->setITipIDTrans(1);
+            $ev->setDNumIDTrans('2345678');
+        }
+        $gti = new GGroupTiEvt();
+        $gti->setRGeVeTr($ev);
+        return $gti;
+    }
+
+    /** Inutilización de un rango de facturas electrónicas (tipo 1) del establecimiento y punto 001. */
+    public static function inutilizacion(int $inicial = 1, int $final = 10): GGroupTiEvt
+    {
+        $ev = new RGeVeInu();
+        $ev->setDNumTim(12345678);
+        $ev->setDEst('001');
+        $ev->setDPunExp('001');
+        $ev->setDNumIn(str_pad((string) $inicial, 7, '0', STR_PAD_LEFT));
+        $ev->setDNumFin(str_pad((string) $final, 7, '0', STR_PAD_LEFT));
+        $ev->setITiDE(1);
+        $ev->setMotEve('Inutilización de prueba unitaria');
+        $gti = new GGroupTiEvt();
+        $gti->setRGeVeInu($ev);
+        return $gti;
+    }
+
+    /** Notificación de recepción por un receptor contribuyente (tipo 1, con RUC y DV). */
+    public static function notificacionContribuyente(string $cdc = self::CDC): GGroupTiEvt
+    {
+        $ev = new RGeVeNotRec();
+        $ev->setId($cdc);
+        $ev->setDFecEmi(new DateTime('2026-01-15T10:00:00'));
+        $ev->setDFecRecep(new DateTime('2026-01-15T18:00:00'));
+        $ev->setITipRec(1);
+        $ev->setDNomRec('Empresa Receptora S.A.');
+        $ev->setDRucRec('80012345');
+        $ev->setDDVRec(RucUtils::CalcDV('80012345'));
+        $ev->setDTotalGs(150000);
+        $gti = new GGroupTiEvt();
+        $gti->setRGeVeNotRec($ev);
+        return $gti;
+    }
+
+    public static function disconformidad(string $cdc = self::CDC, string $motivo = 'Mercadería recibida con daños'): GGroupTiEvt
+    {
+        $ev = new RGeVeDisconf();
+        $ev->setId($cdc);
+        $ev->setMotEve($motivo);
+        $gti = new GGroupTiEvt();
+        $gti->setRGeVeDisconf($ev);
         return $gti;
     }
 

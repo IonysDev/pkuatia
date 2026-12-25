@@ -40,7 +40,9 @@ jobs:
         run: composer install --no-interaction --prefer-dist
 
       - name: Lint PHP sources
-        run: find src test tests tools -name '*.php' -print0 | xargs -0 -n1 php -l
+        run: |
+          find src test tests tools docs/recetas -name '*.php' -print0 | xargs -0 -n1 php -l
+          php -l bin/pkuatia
 
       - name: Code style (php-cs-fixer)
         if: matrix.php == '8.3'

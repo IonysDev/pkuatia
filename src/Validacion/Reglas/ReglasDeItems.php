@@ -13,7 +13,7 @@ use IonysDev\Pkuatia\Validacion\VistaDocumento;
  * de las mercaderías (1807/1808), tipo de cambio por ítem (1854-1856), total bruto (1859), descuento particular
  * (1852/1861), total de la operación por ítem (1853) y en guaraníes (1857/1858), y el IVA por ítem: proporción
  * (1904-1906), tasa (1907/1908), base gravada (1909-1911), liquidación (1912/1913) y base exenta (1921, NT-013 §2.1;
- * todavía no figura en errores-validacion.md). Las fórmulas son las de la NT-013, que addItem() aplica y el SIFEN
+ * en errores-validacion.md desde ekuat-ia dad0ee3). Las fórmulas son las de la NT-013, que addItem() aplica y el SIFEN
  * aprobó en sifen-test; se comparan con la tolerancia de ConjuntoDeReglas::difiere() (0,8 para 1861, como dice el
  * MT). Los cálculos del IVA por ítem (1910, 1911, 1913, 1921) admiten 0,01 de diferencia: sifen-test aprobó el
  * 13/10/2026 una base gravada 0,01 mayor que la exacta con su liquidación coherente (homologación C14); una
@@ -129,7 +129,7 @@ final class ReglasDeItems extends ConjuntoDeReglas
                 self::regla($r, self::difiere($liquidacion, $esperado, '0.01'), '1913', 'dLiqIVAItem', $rutaIva, $liquidacion, "E736 = E735 × E734 / 100 = $esperado (el SIFEN admite 0,01).");
             }
             if ($baseExenta !== null && $baseExentaEsperada !== null) {
-                self::reglaConMensaje($r, self::difiere($baseExenta, $baseExentaEsperada, '0.01'), '1921', 'E737', 'Error en el cálculo de la base exenta por ítem', 'dBasExe', $rutaIva, $baseExenta,
+                self::regla($r, self::difiere($baseExenta, $baseExentaEsperada, '0.01'), '1921', 'dBasExe', $rutaIva, $baseExenta,
                     "NT-013 §2.1: E737 = 100 × EA008 × (100 − E733) / (10000 + E734 × E733) con E731 = 4, y 0 con E731 = 1, 2 o 3: $baseExentaEsperada.");
             }
         }

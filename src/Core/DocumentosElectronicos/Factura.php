@@ -359,9 +359,13 @@ class Factura extends DocumentoElectronicoComercial
 
     /**
      * Genera y devuelve un objeto RDE que contiene todos los campos de este documento electrónico.
+     * Requiere los totales: calcTotSub() después del último addItem().
+     *
+     * @throws \IonysDev\Pkuatia\Core\Exceptions\CampoInvalidoException Si no se llamó a calcTotSub() (F001, validación 2350; hasta 0.3.1, Error de PHP).
      */
     public function facturaToRDE(): RDE
     {
+        $this->exigirTotales(__FUNCTION__);
         if (isset($this->gCompPub)) {
             $this->gCamFE->gCompPub = $this->gCompPub;
         }

@@ -1,0 +1,19 @@
+Archivo: (entrada estándar)
+Documento: respuesta del SIFEN (rRetEnviDe: recepción de un DE)
+
+codigo: 2562
+mensaje: TEST - El vendedor no debe ser contribuyente
+exitosa: no
+estado: Rechazado
+cdc: 04800000005001001000011722026101118274710156
+protocolo: —
+fechaProceso: 2026-10-11T11:44:48-03:00
+motivos:
+  - codigo: 2562
+    mensaje: TEST - El vendedor no debe ser contribuyente
+
+Códigos según el catálogo (1):
+  2562 · E304 (rechazo): El vendedor no debe ser contribuyente
+    Regla: Si E304=1 o 2 (cédula o pasaporte), el vendedor no debe ser contribuyente activo. Homologado 11/10/2026 (06-ejemplos/respuestas-ws/2026-10-11/05-*): el SIFEN cruza el número de documento del vendedor (E306 dNumIDVen) con el registro de RUC; una cédula que corresponde a un RUC registrado se rechaza
+    Campo: E304 (iTipIDVen)
+    Método: Autofactura::setDatosVendedor() / setTipoDocumentoIdentidadVendedor()

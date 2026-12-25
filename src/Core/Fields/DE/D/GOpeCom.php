@@ -37,7 +37,7 @@ class GOpeCom extends BaseSifenField
     public string $dTiCam;      // D018 - 1-5p(0-4) - 0-1 - Tipo de cambio de la operación (decimal BCMath)
     public int $iCondAnt;    // D019 - 1         - 0-1 - Condición del Anticipo
     public string $dDesCondAnt; // D020 - 15-17     - 0-1 - Descripción de la condición del anticipo
-    public array $gOblAfe = [];// D030 -           - 0-12 - Obligaciones afectadas (GOblAfe, NT-018)
+    public array $gOblAfe = [];// D030 -           - 0-11 - Obligaciones afectadas (GOblAfe, NT-018)
 
     // Cantidad máxima de nodos gOblAfe según el XSD de producción DE_v150 (maxOccurs = 12).
     public const MAX_OBLIGACIONES_AFECTADAS = 12;

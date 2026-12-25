@@ -1,0 +1,59 @@
+{
+    "comando": "campo",
+    "consulta": "Id",
+    "padre": "rGeVeCan",
+    "tipoDeConsulta": "elemento",
+    "campos": [
+        {
+            "campoMT": "GEC002",
+            "elemento": "Id",
+            "elementoPadre": "rGeVeCan",
+            "tipoPadre": "trGeVeCan",
+            "documento": "evento",
+            "xsd": "Evento_v150.xsd:24",
+            "descripcion": "Identificador del DTE",
+            "clase": "IonysDev\\Pkuatia\\Core\\Fields\\Request\\Event\\GDE\\RGeVeCan",
+            "propiedad": "Id",
+            "tipo": "string",
+            "setter": "setId",
+            "getter": "getId",
+            "agregador": null,
+            "enum": null,
+            "metodoBuilder": null,
+            "longitud": "44",
+            "ocurrencia": "1-1",
+            "ocurrenciaXsd": "1-1",
+            "excepcionDeNombres": null,
+            "validaciones": [
+                {
+                    "codigo": "4001",
+                    "id": "GEC002",
+                    "estado": "R",
+                    "vigente": true,
+                    "mensaje": "CDC inválido"
+                },
+                {
+                    "codigo": "4002",
+                    "id": "GEC002a",
+                    "estado": "R",
+                    "vigente": true,
+                    "mensaje": "CDC no existente en el SIFEN"
+                },
+                {
+                    "codigo": "4003",
+                    "id": "GEC002b",
+                    "estado": "R",
+                    "vigente": true,
+                    "mensaje": "CDC ya se encuentra con el mismo evento solicitado"
+                },
+                {
+                    "codigo": "4004",
+                    "id": "GEC002c",
+                    "estado": "R",
+                    "vigente": false,
+                    "mensaje": "CDC ya se ha confirmado por el receptor"
+                }
+            ]
+        }
+    ]
+}

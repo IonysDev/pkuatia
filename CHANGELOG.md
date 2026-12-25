@@ -5,6 +5,296 @@ Todos los cambios notables de PKuatia se documentan en este archivo.
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y el proyecto se adhiere (en lo posible) a [Versionado Semántico](https://semver.org/lang/es/).
 
+## [0.3.2] — 2026-12-25
+
+Fase E del roadmap de la evaluación del 02/10/2026: herramientas y documentación para quien integra la librería y
+para los agentes de IA que trabajan con ella.
+
+**Lo nuevo, en pocas líneas:**
+
+- `Sifen::ValidarEvento()` aplica sin red 63 de las 88 validaciones de eventos del MT, antes de enviar.
+- `vendor/bin/pkuatia` valida, inspecciona y verifica la firma de un XML, y explica un código del SIFEN o un campo del
+  MT, desde la consola y con salida `--json`.
+- `CatalogoCampos` lleva de un campo del MT o un elemento del XML a la clase y el setter que lo cargan.
+- El README está reescrito por caso de uso, con ejemplos que salen de 22 recetas ejecutables.
+- `AGENTS.md`, la guía para agentes de IA, viaja en el paquete.
+
+**Compatible hacia atrás:** no se elimina ni cambia ninguna firma pública, los documentos que se serializaban en 0.3.1
+salen idénticos byte a byte y, con la configuración por defecto, los envíos se comportan igual. La validación de
+eventos antes de enviar es opt-in.
+
+**Para actualizar desde 0.3.1 o anterior:** `composer update ionysdev/pkuatia -w`. Esta versión exige `phpseclib` 3.0.60
+o posterior (ver "Seguridad") y, si el `composer.lock` tiene una anterior, Composer sin `-w` deja PKuatia donde estaba,
+sin dar un error.
+
+**Lo que se puede notar al actualizar** sin cambiar código (detalle en "Corregido"):
+
+- `facturaToRDE()`, `notaDeCreditoToRDE()`, `notaDeDebitoToRDE()` y `autofacturaToRDE()` sin `calcTotSub()` lanzan
+  `CampoInvalidoException` en vez de un `Error` de PHP: un `catch (\Error)` puesto para ese caso ya no lo atrapa.
+- `GVehTras::setDNroMatVeh()` acepta matrículas de 7 caracteres, y un DE que trae una ya se puede leer.
+- Los errores de `ValidarEventoXSD()` traen el campo del MT del evento y no el del elemento del DE que se llama igual;
+  también cambian sus sugerencias.
+- Composer instala el ejecutable `vendor/bin/pkuatia`.
+
+**Falta homologar en `sifen-test`** la nota de crédito, la nota de débito y la inutilización, entre otros puntos: ver
+"Pendiente de homologación".
+
+### Agregado
+
+- Catálogo `src/Resources/codigos/elementos-evento.php`, generado por `tools/generar-catalogos.php` desde los XSD de
+  producción (`Evento_v150.xsd`, `Evento_Types_v150.xsd`, `siRecepEvento_v150.xsd`) y las tablas de campos de
+  `08-errores-y-respuestas/eventos-respuesta.md` de ekuat-ia `536d01d` (IDs GDE…GET), con el mismo formato que
+  `elementos-de.php`: cada elemento alcanzable desde `gGroupGesEve` (99 nombres, 129 declaraciones, 77 con ID del MT)
+  con su tipo, ocurrencia, padre, línea del XSD y campo del MT. Aparte quedan los tipos que el sobre no alcanza (37,
+  p. ej. `trGeDeVTr` o `tgGroupEvtEmi`) y las 28 diferencias entre el MT y el XSD: filas del MT fuera del sobre
+  (GER001–GERE002), `Id` de `rEve` que es atributo, GDE006 tachado, GET013 `dNomChof` y GET025 `dDesModTrans` 1-1 en
+  el MT y opcionales en el XSD (el catálogo guarda la ocurrencia del XSD, que es la que valida; los comentarios y
+  `InfoCampo` siguen el criterio conservador y los documentan 1-1, como lo dice el detalle de esas dos diferencias;
+  ver E3), y `dSerieNum`, endoso y nominación sin fila en el MT (Fase E, E2; Q-C7).
+- `CatalogoValidaciones::elementoEvento()`, `ocurrenciasElementoEvento()` y `campoMTEvento()`: como `elemento()`,
+  `ocurrenciasElemento()` y `campoMT()`, sobre el catálogo de eventos, con un padre opcional para distinguir los
+  nombres que se repiten entre eventos (`Id`, `mOtEve`, `dFecEmi`…). Sin padre, `campoMTEvento()` devuelve el ID solo
+  si todas las declaraciones coinciden; si es ambiguo devuelve `null`, nunca el ID de otro evento.
+  `InfoElemento::conXsd()` devuelve una copia que cita otro XSD: `cita()` dice `Evento_v150.xsd:<línea>` en los
+  eventos y sigue diciendo `DE_v150.xsd:<línea>` en el DE (Fase E, E2).
+- `Sifen::ValidarEventoXSD()` (`ValidadorXsd::validarEvento()`) informa en cada `ErrorValidacion` el campo del MT **del
+  evento**: el ID del elemento que nombra libxml, resuelto con su padre en el documento, y en la sugerencia el ID del
+  elemento que falta o que el XSD espera. Un sobre de transporte sin `dMotEv` sugiere informar `dMotEv (GET003)`.
+  Reemplaza al campo del DE que daba hasta 0.3.1 (ver "Corregido"). Los errores de `ValidarXSD()` sobre un DE no
+  cambian (Fase E, E2).
+- Catálogo de campos `src/Resources/codigos/campos.php`, generado por `tools/generar-catalogo-campos.php` (nuevo) desde
+  fuentes que están todas en el repositorio: reflexión sobre `src/Core/Fields` cruzada por padre y nombre de elemento
+  con `elementos-de.php` y `elementos-evento.php`, más `campos-metodos.php` y los XSD de producción. Para cada uno de
+  los 485 campos (381 del DE y 104 del sobre de eventos) da el ID del MT, el elemento, el padre, la línea del XSD, la
+  ocurrencia, la clase, la propiedad, el tipo PHP, el setter, el getter, el agregador (`addXxx()`), el enum que acepta
+  el setter, el método del builder y la longitud, la ocurrencia y la descripción del comentario de la propiedad.
+  Longitud y ocurrencia siguen el **criterio conservador XSD↔MT** (decisión del 20/12/2026): si el XSD de producción y
+  el MT (con sus Notas Técnicas) dan restricciones distintas, vale la que cumple los dos a la vez: la intersección de
+  las longitudes (E713 4-30 y no los 4-50 del XSD; GET013, GET018, GED006 y GEN006 4-60 y no 4-255), obligatoria si
+  cualquiera de los dos lo exige (GET013 `dNomChof` y GET025 `dDesModTrans` 1-1) y con el máximo menor (D030
+  `gOblAfe` 0-11 de la NT-018 y no los 12 del XSD). Las enumeraciones del XSD no amplían la longitud: los 12 literales
+  que no entran (`CHACO` en los departamentos 6-16, `NN` en los países 3, "Constancia Electrónica" en H003 7-11 y dos de
+  E732 6-15) se listan en `literalesFueraDeLongitud`, con su motivo.
+  Aparte, cada uno con su motivo: las 17 excepciones a la regla de nombres dXxx → `$dXxx`, `setDXxx()`, `getDXxx()`
+  (p. ej. `DE::$gOpeDe`, `setMotEve()` para `mOtEve`, seis descripciones de `RGeVeTr` sin setter), los 117 IDs que da
+  el comentario porque ekuat-ia no transcribe esa tabla del MT (transporte E900–E997, sectores E790–E828 y EA790–EA797,
+  nominación GENFE…) o porque `elementos-de.php` asigna los IDs por nombre (`dCodInt` de `gGrupPolSeg` es EA797, no
+  el E701 de `gCamItem`), 2 elementos sin clase y 104 propiedades que no son elementos del DE ni del sobre.
+  El generador no escribe si el comentario de alguna propiedad no coincide con el XSD, el catálogo o el MT, y
+  `CatalogoCamposSincroniaTest` (que corre también en el CI) falla si una propiedad queda fuera del catálogo o si el
+  catálogo cambia sin regenerarlo. Las filas del MT que ekuat-ia no transcribe (transporte, sectores, nominación) o
+  transcribe sin sus Notas Técnicas (D204 4-50 de la NT-005, D012 5-39 y E505 1-1 de la NT-010, D030 0-11 de la NT-018)
+  o ampliadas al XSD (E732 6-15) están en `tools/mt-complemento.php` (119 filas, cada una con su página del MT o de la
+  NT), así que el control corre también sin `docs/sifen-ai` (EVALUACION §11.2, punto 2; Fase E, E3).
+- `Validacion\CatalogoCampos` e `InfoCampo`: de un ID del MT o de un elemento a la clase, la propiedad y el setter que
+  lo informan. `CatalogoCampos::porId('E701')`, `porElemento('dCodInt', 'gCamItem')`, `ocurrenciasElemento()`,
+  `buscar('código interno')` (sin distinguir mayúsculas ni acentos), `todos()` y `excepcionesDeNombres()` devuelven
+  `InfoCampo`, inmutable y con getters (`getClase()`, `getSetter()`, `getMetodoBuilder()`, `cita()`…).
+  `getLongitud()`, `getOcurrencia()`, `esObligatorio()` y `esLista()` siguen el criterio conservador y pueden ser más
+  estrictos que el XSD; `getOcurrenciaXsd()` es la ocurrencia que declara el XSD, la que acepta la validación. El
+  padre de `porElemento()` puede ser el elemento que lo contiene, su tipo del XSD o la clase; sin padre, si el nombre
+  se repite (`dNumTim` en `gTimb` y en `rGeVeInu`, `Id` en nueve lugares, `dCodInt` en dos grupos) devuelve `null`,
+  nunca el campo de otro contexto (Fase E, E3).
+- Validador de reglas de eventos `Validacion\ValidadorEvento::validar()` y `Sifen::ValidarEvento()` (EVALUACION §11.2,
+  punto 3; Q-E3 = A): sobre un `GGroupGesEve`, un `RGesEve` o su XML (un sobre SOAP también sirve; se lee con los
+  `FromSimpleXMLElement()` de la Fase B y, si no se puede leer, el resultado trae un 0160 en vez de lanzar), aplica las
+  validaciones del MT §11.6 que se pueden comprobar sin red: 63 de las 88 vigentes (CDC con estructura y dígito
+  verificador, versión del formato, rango de la inutilización, plazo de 45 días desde la emisión y orden de las fechas,
+  RUC, DV y documento del receptor, conformidad parcial sin fecha y, en la actualización del transporte, campos según
+  el motivo, relación departamento-distrito-ciudad, descripciones que correspondan al código y RUC, DV y documento del
+  transportista). Cada error lleva el código del SIFEN, el mensaje del MT, el campo del MT del elemento en ese evento,
+  la ruta (`gGroupGesEve.rGesEve[2].rEve.gGroupTiEvt.rGeVeInu`) y el método de PKuatia que lo informa; las AO (4103,
+  4253) van como advertencias. No firma, no serializa (no llama a `toDOMElement()`), no toca la red ni modifica el
+  evento; los plazos se cuentan contra `$ahora` (por defecto, ahora en Asunción). Las reglas viven en
+  `Validacion\Reglas\Eventos`, una clase por evento con sus códigos en `VERIFICABLES` y `NO_VERIFICABLES`;
+  `ValidadorEvento::codigosVerificables()`, `codigosNoVerificables()` y `motivoNoVerificable()` las exponen. La
+  nominación y los eventos de la DNIT no tienen reglas en el MT. La interpretación de algunas falta confirmarla (ver
+  "Pendiente de homologación") (Fase E, E4).
+- `ReglaNoVerificable`, `ResultadoValidacion::agregarNoVerificable()` y `getNoVerificables()`: las 25 validaciones de
+  eventos que dependen de datos del SIFEN (que el CDC esté aprobado, los eventos ya registrados, el registro de
+  timbrados, el RUC del transportista en Marangatu, el plazo de cancelación desde la aprobación) se informan aparte,
+  con su motivo, solo para el evento al que aplican (4009 solo en la cancelación de una FE, 4010 en la de AF, NC, ND y
+  NR; 4315 y 4316 solo con RUC del transportista o transportista contribuyente). No son errores ni advertencias: no
+  cambian `esValido()`, `count()`, la iteración ni el texto del resultado, y el validador del DE no las usa. La tabla
+  está en `src/Resources/codigos/README.md` (Fase E, E4).
+- `Config::$validarEventosAntesDeEnviar`, con `setValidarEventosAntesDeEnviar()` y clave JSON; por defecto `false`.
+  Encendida, `RegistrarEvento()` y sus atajos (`CancelarDE()`, `InutilizarNumeros()`, `ConformarDE()`…) validan el
+  sobre con `ValidadorEvento` antes de firmarlo y lanzan `DocumentoInvalidoException`, con el resultado adjunto, si hay
+  errores; las advertencias y las no verificables no frenan el envío. Apagada, el envío no cambia (Fase E, E4).
+- Herramienta de línea de comandos `bin/pkuatia` (`vendor/bin/pkuatia` en un proyecto que instala la librería; `"bin"`
+  en `composer.json`), en PHP puro y sin dependencias nuevas (EVALUACION §11.2 punto 5, Q-C7, Q-E4). Comandos: `validar`
+  (rDE contra `siRecepDE_v150.xsd` y las reglas del DE; sobre de eventos contra `siRecepEvento_v150.xsd` y las reglas de
+  eventos, con las no verificables sin red aparte; respuesta del SIFEN, sus rechazos; también dentro del sobre SOAP de
+  `rEnviDe` o `rEnviEventoDe`), `verificar-firma`, `inspeccionar` (cada campo presente con su ID del MT y su valor; en
+  una respuesta, lo que lee PKuatia y la descripción de cada código), `campo` (por ID del MT, elemento o texto, sobre
+  `CatalogoCampos`), `codigo` (mensaje, regla del MT, campo y método de PKuatia, sobre `CatalogoValidaciones`),
+  `version` y `ayuda`. Cada error sale con el código del SIFEN, el campo del MT, el elemento, el método de PKuatia y la
+  sugerencia. Todos aceptan `--json`; los que leen un XML, `-` para la entrada estándar; `validar` acepta
+  `--ahora=<fecha>` como momento de referencia de las reglas de plazos y `campo`, `--padre=<elemento>`. Códigos de
+  salida: 0 sin errores, 1 errores de validación, rechazo o firma inválida, 2 uso incorrecto, archivo ilegible o nada
+  encontrado. No lee la configuración, el certificado ni la red: los XSD se cargan de `src/Resources/xsd` con
+  `LIBXML_NONET`. La lógica está en `IonysDev\Pkuatia\Cli` (`Aplicacion::ejecutar()`; las demás clases son `@internal`).
+  `bin/pkuatia` se guarda con LF (`.gitattributes`) y modo ejecutable, entra en el paquete y el CI le pasa `php -l`;
+  PHPStan también lo analiza (Fase E, E5).
+- Recetas ejecutables en `docs/recetas/`: 22 scripts, uno por caso de uso (documentos, eventos, consultas, validar
+  antes de enviar y leer un rechazo), cuyo cuerpo entre `// receta:inicio` y `// receta:fin` es código de producción.
+  Corren sin red con un arranque común (certificado autofirmado y capturas anonimizadas del SIFEN) y
+  `tests/Unit/Recetas` las ejecuta en el CI, que también les pasa lint, php-cs-fixer y PHPStan. Se versionan, pero no
+  viajan en el paquete (Fase E, E6).
+- `tools/sincronizar-readme.php` (lógica en `tools/SincronizadorReadme.php`): copia al README el código de las recetas
+  (Q-E5 = A: las recetas son la fuente única de sus ejemplos). El bloque de código PHP que sigue a una línea
+  `<!-- receta: docs/recetas/NN-nombre.php -->` es la región completa de la receta o, si la receta marca fragmentos
+  entre `// readme:inicio` y `// readme:fin` (comentarios dentro de la región, que no cambian lo que la receta
+  imprime), solo esos fragmentos, unidos por `// …` y precedidos de los `use` que nombran. Con `--comprobar` no
+  escribe: lista los bloques que no coinciden y sale con 1. Diez recetas (02–09, 21 y 22) marcan fragmentos y
+  `RecetasTest` controla que estén bien formados. El mecanismo está en `docs/recetas/README.md` (Fase E, E7).
+- `tests/Unit/Documentacion/ReadmeDocTest.php`, que corre en el CI: el README falla si un bloque marcado no es igual a
+  su receta, si un bloque PHP no compila (`php -l`, sin avisos) o nombra una clase, un método, una propiedad, una
+  constante o una función que no existe, si el JSON de configuración tiene una clave que no es de `Config`, si un
+  comando de consola nombra un comando de `pkuatia`, un script de Composer o un archivo que no existe, si el código en
+  línea del texto nombra un método o una opción que no existe, o si un enlace lleva a un archivo o a una sección que no
+  existe. Los tipos de los objetos se infieren sin ejecutar el código (`tests/Support/VerificadorNombresPhp`, con
+  `DocumentoMarkdown`; E8 los reusa para `AGENTS.md`) (Fase E, E7).
+- Guía para agentes de IA `AGENTS.md` (EVALUACION §11.2, punto 1; Q-E2 = A), **que viaja en el paquete**
+  (`vendor/ionysdev/pkuatia/AGENTS.md`). Dos partes: "Usar PKuatia" (el flujo de un documento, las reglas duras con su
+  fuente: montos como texto, enums antes que enteros, `codUnidadMedida` 77, decimales de la moneda, argumentos con
+  nombre, hora de Asunción, `calcTotSub()`, no informar `dInfAdic` ni `dCilin`, las 15 monedas que no se pueden usar,
+  `gOblAfe` hasta 11, tasa de solicitudes, lote y cancelación en `sifen-test`; cómo autocorregir un rechazo con
+  `pkuatia codigo`, `CatalogoValidaciones` y `CatalogoCampos`, y cuándo se reenvía con el mismo CDC; la regla de
+  nombres con sus 17 excepciones; los enums del flujo; lo que la librería no hace; dónde está cada caso) y "Trabajar en
+  el repositorio" (comandos, finales de línea en Windows, reglas, minas, orden de autoridad de las fuentes y criterio
+  conservador XSD↔MT, secretos y datos ficticios). `CLAUDE.md` (solo `@AGENTS.md`) y la regla de Cursor
+  `.cursor/rules/pkuatia.mdc` (`alwaysApply: true`) remiten a ella y se quedan en el repositorio (`export-ignore`);
+  `.gitignore` versiona de `.cursor/` solo esa regla (Fase E, E8).
+- `tests/Unit/Documentacion/AgentsDocTest.php`, que corre en el CI: `AGENTS.md` falla si nombra una ruta, una clase, un
+  método, una propiedad, una constante, un caso de enum, un campo del MT, un elemento del XML, un script de Composer o
+  un comando de `pkuatia` que no existe, si un enlace lleva a un archivo o a una sección que no existe, si un bloque
+  PHP no compila, si la tabla de excepciones de nombres no es igual a
+  `CatalogoCampos::excepcionesDeNombres()`, si la tabla de enums omite casos sin decirlo, si `CLAUDE.md` tiene algo más
+  que `@AGENTS.md`, si la regla de Cursor no tiene `alwaysApply: true` o no nombra `AGENTS.md`, o si cambia lo que
+  entra en el paquete (`AGENTS.md` adentro; `CLAUDE.md` y `.cursor/` afuera, según `git check-attr`) (Fase E, E8).
+- `tests/Unit/Documentacion/ContributingDocTest.php`, que corre en el CI sin necesitar `docs/sifen-ai`: busca en
+  `tests/` las clases que llaman a `markTestSkipped()` con un mensaje sobre `docs/sifen-ai` y falla si la tabla de los
+  tests de sincronía de `CONTRIBUTING.md` no nombra exactamente esas clases, con los tests que omite cada una (o "toda
+  la clase"), si nombra una herramienta o una ruta que no existe, si no lista los catálogos que genera
+  `tools/generar-catalogos.php`, si esos catálogos citan más de un commit de ekuat-ia, o si un enlace de
+  `CONTRIBUTING.md` o de `docs/PUBLICAR.md` lleva a un archivo o a una sección que no existe (Fase E, E9).
+
+### Cambiado
+
+- README reescrito por caso de uso (Fase E, E7; Q-E5): instalación, configuración, primer documento (la factura al
+  contado completa), otros tipos de documento (crédito en cuotas, moneda extranjera, IVA mixto con descuento, NC, ND,
+  NR y AF, cada uno con solo lo que cambia y un enlace a la receta completa), un apartado por evento, lote,
+  consultas, validar, verificar y leer errores (con los eventos), línea de comandos, para agentes de IA (catálogos y
+  CLI), producción, pruebas, tipos soportados y estructura del proyecto (con `bin/`, `tools/` y `docs/recetas/`).
+  Todos los ejemplos de casos de uso salen de las recetas y se controlan en el CI; los demás bloques también compilan
+  y nombran solo lo que existe. Sale la sección "Próximamente", sale la línea vieja de "Pruebas" (PHP 8.1 a 8.3) y las
+  "Notas importantes" se reparten en la sección de cada tema; ninguna recomendación vigente se pierde. Los ejemplos ya
+  no hacen `use DateTime;` en el espacio global (PHP avisa que no tiene efecto): usan `\DateTime`.
+- README, "Para agentes de IA": enlaza `AGENTS.md` y ya no dice que el documento corregido "se reenvía con un número
+  nuevo". El SIFEN no guarda un DE rechazado (la consulta por su CDC da 0420): si la corrección no cambia el CDC, se
+  reenvía con el mismo; si lo cambia, el número se inutiliza y se emite un DE nuevo; ante un timeout, se consulta el
+  CDC antes de reenviar (ekuat-ia `536d01d`, `01-conceptos/flujo-general.md` §5 y `05-api-sifen/recepcion-de.md`).
+  "Estructura del proyecto" suma `AGENTS.md`, `CLAUDE.md` y la regla de Cursor (Fase E, E8).
+- Documentación de los tests de sincronía con ekuat-ia (Fase E, E9; Q-E6 = D: solo enlaces, sin submódulo ni paso
+  nuevo en el CI). `CONTRIBUTING.md` decía "Tres tests" y son cuatro clases: `XsdResourcesTest`,
+  `CatalogosSincroniaTest`, `RespuestasWsSincroniaTest` y `CatalogoCamposSincroniaTest` (solo su control de los
+  comentarios contra las tablas del MT). Ahora una tabla dice qué compara cada una, qué se omite sin el clon en
+  `docs/sifen-ai` y qué hacer cuando falla, y la sección explica cómo poner el clon en el commit de ekuat-ia que citan
+  los catálogos (`// ekuat-ia @ <commit>`) y qué esperar si ese commit todavía no está en GitHub. `AGENTS.md` enlaza
+  https://github.com/abiliomp/ekuat-ia y su guía para agentes en el orden de autoridad de las fuentes, y remite a
+  `CONTRIBUTING.md` en vez de repetir la cuenta. El README la enlaza en "Para agentes de IA" (qué es y que es la
+  tercera fuente, después del XSD y del MT), en "Pruebas" y en "Enlaces útiles". `docs/PUBLICAR.md` suma el paso de
+  la release: correr esos tests en local, con el clon en ese commit y sin omitidos, antes del PR a `main`; y ya no
+  dice que el CI corre el smoke test, que salió del CI en 0.3.1.
+- README, "Tipos de documentos soportados": la autofactura y la nota de remisión figuran como homologadas en
+  `sifen-test`. Lo están desde el 11/10/2026 (0260, capturas `07-rEnviDe-af-response-0260.xml` y
+  `04-rEnviDe-nr-response-0260.xml` de `tests/Resources/sifen/respuestas-ws/2026-10-11/`, que lee
+  `CapturasHomologacionFaseBTest`); la tabla seguía diciendo que faltaba (Fase E, E10; Q-E7).
+- El README dice qué eventos tienen respuesta del SIFEN y cuáles no se probaron todavía, y el README y `AGENTS.md`
+  avisan que el reenvío con el mismo CDC falta confirmarlo en `sifen-test`. `CONTRIBUTING.md` lista el mismo lint que
+  corre el CI, con `docs/recetas` y `bin/pkuatia` (Fase E, E11).
+- Las cabeceras de `elementos-de.php`, `respuestas-ws.php`, `validaciones-de.php` y `validaciones-evento.php` citan
+  ekuat-ia `536d01d` (decían `dad0ee3`): se regeneraron junto con el catálogo de eventos y su contenido no cambia
+  (Fase E, E2).
+- `src/Resources/codigos/README.md` ya no dice que el catálogo de eventos conserva códigos repetidos en 4313-4323:
+  desde la NT-018 (ekuat-ia `dad0ee3`) no hay duplicados; GET022–GET030 pasaron a 4325-4335 y GET002 a 4336 (Fase E,
+  E0). Los catálogos no cambian: siguen sincronizados con ekuat-ia `536d01d`.
+- Comentarios de 145 propiedades de `src/Core/Fields` (21 archivos) y el encabezado de columnas de 9 clases de
+  eventos, corregidos contra el XSD de producción y el MT con sus Notas Técnicas, con el criterio conservador XSD↔MT:
+  pasan a la forma `// ID - longitud - ocurrencia - descripción` (los de `GCamSal`, `GGrupAdi`, `GGrupSup`,
+  `GVehNuevo` y las clases de eventos no la seguían; los que no daban longitud u ocurrencia las toman del MT) y en 8
+  cambia el valor: D030 `gOblAfe` 0-12 → 0-11 (NT-018), GET025 `dDesModTrans` 0-1 → 1-1 (MT), E965 `dNroMatVeh`
+  1-7 → 6-7 (NT-005), GENFE012 `dNumIDRec` 1-15 → 1-20 (NT-014 y XSD), GET013 `dNomChof` 4-69 → 4-60, GET002 `Id`
+  1 → 44, y E503 y G057 1-1 → 1 (la misma longitud). Solo comentarios: el código, las validaciones y el XML no cambian
+  por esto (Fase E, E3; la validación de E965 se corrigió aparte, ver "Corregido").
+- La regla 1921 (E737, base exenta por ítem, NT-013) se declara con `regla()`, como las demás: el mensaje, el campo y
+  el estado salen solo del catálogo (`validaciones-de.php`, donde 1921 figura desde ekuat-ia `dad0ee3`). **El texto
+  del error no cambia**: desde 0.3.1 `reglaConMensaje()` ya prefería el del catálogo, que es igual al texto de respaldo
+  ("Error en el cálculo de la base exenta por ítem"); tampoco cambian el código, el campo ni el elemento (`dBasExe`).
+  Desaparece el texto duplicado de `ReglasDeItems`; `ConjuntoDeReglas::reglaConMensaje()` se conserva (es API
+  protegida) aunque ninguna regla de la librería lo use. Un test nuevo recorre `src/Validacion/Reglas` y falla si una
+  regla declara con `reglaConMensaje()` un código que ya está en el catálogo (Fase E, E1; devolución cerrada en D0).
+
+### Corregido
+
+- **`facturaToRDE()`, `notaDeCreditoToRDE()`, `notaDeDebitoToRDE()` y `autofacturaToRDE()` sin `calcTotSub()`
+  terminaban en un `Error` de PHP** ("Typed property …::$gTotSub must not be accessed before initialization"). Ahora
+  lanzan, antes de tocar el documento, `CampoInvalidoException` (una `ValidacionException`) con el campo del MT F001
+  (`getCampoMT()`), el elemento `gTotSub` (`getElemento()`), la validación 2350 del SIFEN (`getCodigoSifen()`) y el
+  remedio en el mensaje: llamar a `calcTotSub(<decimales>)` después del último `addItem()`. Los totales **no** se
+  calculan solos: la precisión y el redondeo (F013) los elige el emisor. Con `calcTotSub()` el XML es idéntico al de
+  0.3.1. La nota de remisión no lleva totales (F001 no corresponde con C002 = 7) y no cambia (EVALUACION §10,
+  prioridad DX 1; Fase E, E1).
+- **`GVehTras::setDNroMatVeh()` rechazaba las matrículas de 7 caracteres** que el SIFEN acepta: exigía exactamente
+  6, pero la NT-005 fija E965 `dNroMatVeh` en 6-7 y el XSD de producción lo limita a 7 (`DE_v150.xsd:1174-1185`).
+  Ahora admite 6 o 7, y el mensaje de error lo dice ("Debe tener 6 o 7 caracteres (E965, NT-005)"); como la
+  deserialización del DE (`FromDOMElement()`, `FromSimpleXMLElement()`, `FromSifenResponseObject()`) pasa por el
+  setter, ya no aborta al leer un DE con matrícula de 7. Las de 6 se serializan igual que en 0.3.1. En el evento de
+  actualización de datos del transporte (GET030, `RGeVeTr::validar()`) siguen siendo exactamente 6: el tipo
+  `tdNroMatVeh` del XSD de eventos tiene longitud 6 (`Evento_Types_v150.xsd:524-533`), igual que el MT, y la
+  NT-005 no lo cambia (Fase E, decisión de Abilio del 20/12/2026 sobre el ajuste de E3).
+- **`Sifen::ValidarEventoXSD()` informaba campos del DE en los errores de un evento.** Buscaba el elemento en el
+  catálogo del DE: el `dRucRec` de un desconocimiento salía como D206 y sugería `setReceptor()`, y el `dNumTim` de una
+  inutilización, como C004. Pasaba con los 37 elementos del sobre que se llaman igual que uno del DE; los demás no
+  traían campo. Ahora salen GED007 y GEI002, sin sugerir métodos de los builders de documentos. En la nominación y
+  el endoso, cuyos campos no están en las tablas de eventos de ekuat-ia, `campoMT` queda en `null` en vez de llevar el
+  del DE. Cambian `campoMT` y `sugerencia`, también en el resultado que adjunta `DocumentoInvalidoException` con
+  `validarXsdAntesDeEnviar`; el código (0160), el elemento, la línea y el mensaje son los mismos (Fase E, E2).
+
+### Seguridad
+
+- **`phpseclib/phpseclib` pasa a ser una dependencia directa, `^3.0.60`.** Hasta 0.3.1 llegaba solo a través de
+  `xmlseclibs` 4.0.2, que admite desde la 3.0.57. El 21/12/2026 se publicaron 13 avisos de seguridad (uno crítico y
+  cuatro altos) que alcanzan hasta la 3.0.59; la 3.0.60 los corrige. Dos de los altos afectan a
+  `Sifen::VerificarFirma()` y a `pkuatia verificar-firma`, que leen el certificado que trae el XML de otro (comprobado
+  con PHP 8.3 y un XML de 47 KB en cada caso):
+  - una clave RSA de 131.072 bits ocupaba la CPU unos 47 segundos y ahora, unos 2
+    ([GHSA-xhwq-rw23-wrqv](https://github.com/phpseclib/phpseclib/security/advisories/GHSA-xhwq-rw23-wrqv));
+  - un certificado con 8000 estructuras anidadas agotaba los 128 MB del `memory_limit` por defecto y terminaba el
+    proceso; ahora se informa como firma inválida
+    ([GHSA-p7g3-qqpm-q8jh](https://github.com/phpseclib/phpseclib/security/advisories/GHSA-p7g3-qqpm-q8jh)).
+
+  Una instalación nueva ya traía la 3.0.60; el piso alcanza también a quien tiene una anterior en su `composer.lock`. La
+  firma no cambia: con la misma clave y el mismo documento, las dos versiones dan el mismo XML (Fase E, E11).
+
+### Pendiente de homologación
+
+El 23/12/2026 el ambiente de pruebas del SIFEN estaba caído (el semáforo público de la DNIT mostraba en rojo los seis
+servicios de Test y en verde los de Producción) y no se envió ningún documento ni evento (Fase E, E10; Q-E7). Sin
+respuesta del SIFEN quedan:
+
+- **Nota de crédito, nota de débito e inutilización.** Las que arman las recetas son válidas contra el XSD de
+  producción y cumplen las reglas del MT verificables sin red.
+- **El reenvío con el mismo CDC después de un rechazo**, que el README y `AGENTS.md` explican según la documentación.
+- **La nominación y la actualización del transporte**, y los eventos del receptor firmados con el certificado del
+  receptor: con el del emisor, el SIFEN los procesa y responde el 0143 esperado (11/10/2026).
+- **La interpretación de estas validaciones en `ValidadorEvento`:**
+  - 4000 (versión del formato) se comprueba solo en la cancelación, el único evento donde la lista el MT;
+  - 4068 (rango de la inutilización) marca un número final menor que el inicial, pero no uno igual;
+  - 4103 y 4253 (plazo de 45 días) cuentan días de calendario en Asunción desde la fecha de emisión;
+  - 4104 y 4254 (recepción anterior a la emisión) comparan fecha y hora, no solo la fecha.
+
 ## [0.3.1] — 2026-12-16
 
 Fase D del roadmap de la evaluación del 02/10/2026 (`docs/evaluacion-2026-10-02/`): calidad del código y

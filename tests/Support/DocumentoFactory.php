@@ -162,7 +162,7 @@ final class DocumentoFactory
      * NR con transporte terrestre propio. Con $completa = true informa dDomFisc y dDirChof (obligatorios
      * en el XSD de producción, DE_v150.xsd:973 y :986); con false reproduce el uso "mínimo" anterior.
      */
-    public static function notaDeRemision(int $numDoc = 20, bool $completa = true, bool $vehiculoPorMatricula = false): NotaDeRemision
+    public static function notaDeRemision(int $numDoc = 20, bool $completa = true, bool $vehiculoPorMatricula = false, string $matricula = 'ABC123'): NotaDeRemision
     {
         $nr = new NotaDeRemision(MotEmiNR::TrasladoPorVentas, RespEmiNR::EmisorFactura, GTranspTipTrans::Propio,
             GTranspModTrans::Terrestre, GTranspRespFlete::EmisorFactura, new DateTime('2026-01-16'));
@@ -174,7 +174,7 @@ final class DocumentoFactory
         $nr->setTransporteLocalSalida('Av. Principal', 100, 1, 1, null, null, 1);
         $nr->addTransporteLocalEntrega('Calle Entrega', 123, 1, 1, null, null, 1);
         if ($vehiculoPorMatricula) {
-            $nr->addTransporteVehiculo('Camion', 'Mercedes', 2, null, 'ABC123');
+            $nr->addTransporteVehiculo('Camion', 'Mercedes', 2, null, $matricula);
         } else {
             $nr->addTransporteVehiculo('Camion', 'Mercedes', 1, 'CHASIS00012345', null);
         }

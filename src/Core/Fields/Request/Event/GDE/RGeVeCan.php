@@ -14,9 +14,9 @@ use IonysDev\Pkuatia\Core\Exceptions\ValidacionException;
  */
 class RGeVeCan
 {
-    // ID - DESCRIPCION- LONGITUD - OCURRENCIA
-    public string $Id;     // GEC002 - Identificador del DTE - 44 - 1-1
-    public string $mOtEve; // GEC003 - Motivo del Evento  - 5-500 - 1-1
+    // ID - Longitud - Ocurrencia - Descripción
+    public string $Id;     // GEC002 - 44    - 1-1 - Identificador del DTE
+    public string $mOtEve; // GEC003 - 5-500 - 1-1 - Motivo del Evento
 
     ///////////////////////////////////////////////////////////////////////
     // Setters

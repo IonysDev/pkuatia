@@ -16,36 +16,36 @@ use IonysDev\Pkuatia\Core\Exceptions\ValidacionException;
  */
 class RGeVeTr
 {
-    // ID - DESCRIPCION- LONGITUD - OCURRENCIA
-    public string $Id;           // GET002 - CDC del DTE - 44 - 1 - 1-1
-    public int $dMotEv;       // GET003 - Motivo del evento 1-1
-    public int $cDepEnt;      // GET004 - Código del departamento del local de la entrega - 1-2 - 0-1
-    public string $dDesDepEnt;   // GET005 - Descripción del departamento del local de la entrega - 6-16 - 0-1
-    public int $cDisEnt;      // GET006 - Código del distrito del  local de la entrega - 1-4 - 0-1
-    public string $dDesDisEnt;   // GET007 - Descripción de distrito del local de la entrega -  1-30 - 0-1
-    public int $cCiuEnt;      // GET008 - Código de la ciudad del local de la entrega - 1-5 - 0-1
-    public string $dDesCiuEnt;   // GET009 - Descripción de ciudad del local de la entrega - 1-30 - 0-1
-    public string $dDirEnt;      // GET010 - Dirección del local de la entrega - 1-255 - 0-1
-    public int $dNumCas;      // GET011 - Número de casa del local de la entrega - 1-6 - 0-1
-    public string $dCompDir1;    // GET012 - Complemento de dirección del local de la entrega - 1-255 - 0-1
-    public string $dNomChof;     // GET013 - Nombre y apellido del chofer - 4-69 - 1-1
-    public string $dNumIDChof;   // GET014 - Número de documento  de identidad del chofer -  1-20 - 0-1
-    public int $iNatTrans;    // GET015 - Naturaleza del transportista - 1- 0-1
-    public string $dRucTrans;    // GET016 - RUC del transportista 3-8 - 0-1
-    public int $dDVTrans;     // GET017 - Dígito verificador del RUC del transportista - 1 - 0-1
-    public string $dNomTrans;    // GET018 - Nombre o razón social del transportista - 4-60 - 0-1
-    public int $iTipIDTrans;  // GET019 - Tipo de documento de  identidad del  transportista - 1- 0-1
-    public string $dDTipIDTrans; // GET020 - Descripción del tipo de documento de identidad del transportista - 9-20 - 0-1
-    public string $dNumIDTrans;  // GET021 - Número de documento de identidad del transportista - 1-20 - 0-1
-    public int $iTipTrans;    // GET022 - Tipo de transporte - 1 - 0-1
-    public string $dDesTipTrans; // GET023 - Descripción del tipo de transporte - 6-7 - 0-1
-    public int $iModTrans;    // GET024 - Modalidad del transporte - 1 - 0-1
-    public string $dDesModTrans; // GET025 - Descripción de la modalidad del transporte - 5-10 - 0-1
-    public string $dTiVehTras;   // GET026 - Tipo de vehículo - 4-10 - 0-1
-    public string $dMarVeh;      // GET027 - Marca del vehículo - 1-10  - 0-1
-    public int $dTipIdenVeh;  // GET028 - Tipo de identificación del vehículo - 1 - 0-1
-    public string $dNroIDVeh;    // GET029 - Número de identificación del vehículo 1-20 - 0-1
-    public string $dNroMatVeh;   // GET030 - Número de matrícula del vehículo - 6 (longitud exacta, tdNroMatVeh) - 0-1
+    // ID - Longitud - Ocurrencia - Descripción
+    public string $Id;           // GET002 - 44    - 1-1 - CDC del DTE
+    public int $dMotEv;          // GET003 - 1     - 1-1 - Motivo del evento
+    public int $cDepEnt;         // GET004 - 1-2   - 0-1 - Código del departamento del local de la entrega
+    public string $dDesDepEnt;   // GET005 - 6-16  - 0-1 - Descripción del departamento del local de la entrega
+    public int $cDisEnt;         // GET006 - 1-4   - 0-1 - Código del distrito del local de la entrega
+    public string $dDesDisEnt;   // GET007 - 1-30  - 0-1 - Descripción de distrito del local de la entrega
+    public int $cCiuEnt;         // GET008 - 1-5   - 0-1 - Código de la ciudad del local de la entrega
+    public string $dDesCiuEnt;   // GET009 - 1-30  - 0-1 - Descripción de ciudad del local de la entrega
+    public string $dDirEnt;      // GET010 - 1-255 - 0-1 - Dirección del local de la entrega
+    public int $dNumCas;         // GET011 - 1-6   - 0-1 - Número de casa del local de la entrega
+    public string $dCompDir1;    // GET012 - 1-255 - 0-1 - Complemento de dirección del local de la entrega
+    public string $dNomChof;     // GET013 - 4-60  - 1-1 - Nombre y apellido del chofer
+    public string $dNumIDChof;   // GET014 - 1-20  - 0-1 - Número de documento de identidad del chofer
+    public int $iNatTrans;       // GET015 - 1     - 0-1 - Naturaleza del transportista
+    public string $dRucTrans;    // GET016 - 3-8   - 0-1 - RUC del transportista
+    public int $dDVTrans;        // GET017 - 1     - 0-1 - Dígito verificador del RUC del transportista
+    public string $dNomTrans;    // GET018 - 4-60  - 0-1 - Nombre o razón social del transportista
+    public int $iTipIDTrans;     // GET019 - 1     - 0-1 - Tipo de documento de identidad del transportista
+    public string $dDTipIDTrans; // GET020 - 9-20  - 0-1 - Descripción del tipo de documento de identidad del transportista
+    public string $dNumIDTrans;  // GET021 - 1-20  - 0-1 - Número de documento de identidad del transportista
+    public int $iTipTrans;       // GET022 - 1     - 0-1 - Tipo de transporte
+    public string $dDesTipTrans; // GET023 - 6-7   - 0-1 - Descripción del tipo de transporte
+    public int $iModTrans;       // GET024 - 1     - 0-1 - Modalidad del transporte
+    public string $dDesModTrans; // GET025 - 5-10  - 1-1 - Descripción de la modalidad del transporte
+    public string $dTiVehTras;   // GET026 - 4-10  - 0-1 - Tipo de vehículo
+    public string $dMarVeh;      // GET027 - 1-10  - 0-1 - Marca del vehículo
+    public int $dTipIdenVeh;     // GET028 - 1     - 0-1 - Tipo de identificación del vehículo
+    public string $dNroIDVeh;    // GET029 - 1-20  - 0-1 - Número de identificación del vehículo
+    public string $dNroMatVeh;   // GET030 - 6     - 0-1 - Número de matrícula del vehículo
 
 
     ///////////////////////////////////////////////////////////////////////
