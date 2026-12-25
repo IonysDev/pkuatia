@@ -23,9 +23,9 @@ para los agentes de IA que trabajan con ella.
 salen idénticos byte a byte y, con la configuración por defecto, los envíos se comportan igual. La validación de
 eventos antes de enviar es opt-in.
 
-**Para actualizar desde 0.3.1 o anterior:** `composer update ionysdev/pkuatia -w`. Esta versión exige `phpseclib` 3.0.60
-o posterior (ver "Seguridad") y, si el `composer.lock` tiene una anterior, Composer sin `-w` deja PKuatia donde estaba,
-sin dar un error.
+**Para actualizar desde 0.3.1 o anterior:** `composer update ionysdev/pkuatia -W`. Esta versión exige `phpseclib` 3.0.60
+o posterior (ver "Seguridad") y, si el `composer.lock` tiene una anterior, Composer sin `-W` puede dejar PKuatia donde
+estaba, sin dar un error. Con `-w`, en minúscula, pasa si tu proyecto pide `phpseclib` en su propio `composer.json`.
 
 **Lo que se puede notar al actualizar** sin cambiar código (detalle en "Corregido"):
 

@@ -90,11 +90,12 @@ Esta biblioteca permite generar, firmar, enviar y consultar Documentos Tributari
 composer require ionysdev/pkuatia
 ```
 
-Para actualizar, con `-w`, que también actualiza las dependencias de la librería. Sin esa opción, si tu `composer.lock`
-tiene una dependencia más vieja que la que exige la versión nueva, Composer deja PKuatia donde estaba, sin dar un error:
+Para actualizar, con `-W`, que también actualiza las dependencias de la librería. Va en mayúscula: `-w` no toca las
+que tu proyecto pide en su propio `composer.json`. Si alguna queda más vieja de lo que exige la versión nueva, Composer
+deja PKuatia donde estaba, sin dar un error:
 
 ```bash
-composer update ionysdev/pkuatia -w
+composer update ionysdev/pkuatia -W
 ```
 
 ### Desde el repositorio
