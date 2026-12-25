@@ -1413,7 +1413,7 @@ use IonysDev\Pkuatia\Validacion\CatalogoCampos;
 use IonysDev\Pkuatia\Validacion\CatalogoValidaciones;
 
 $validacion = CatalogoValidaciones::describir('1309'); // el código del rechazo: campo del MT, regla y método de PKuatia
-echo $validacion?->id . ': ' . $validacion?->observacion . ' → ' . $validacion?->metodoPkuatia . "\n";
+echo $validacion?->id . ': ' . $validacion?->mensaje . ' → ' . $validacion?->metodoPkuatia . "\n";
 
 $campo = CatalogoCampos::porId('D207'); // el campo del MT: elemento, clase y setter
 echo $campo?->getElemento() . ' se informa con ' . $campo?->getClase() . '::' . $campo?->getSetter() . "\n";
