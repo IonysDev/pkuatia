@@ -115,6 +115,10 @@ final class ReadmeDocTest extends TestCase
         foreach ($bloques as $bloque) {
             $datos = json_decode($bloque['codigo'], true);
             self::assertIsArray($datos, "README.md:{$bloque['linea']}: el JSON no se puede leer: " . json_last_error_msg());
+            if (array_keys($datos) === ['config']) {
+                // Un fragmento del composer.json del integrador (0.3.3, xmlseclibs en PHP 8.1 y 8.2): solo tiene que leerse.
+                continue;
+            }
             foreach (array_keys($datos) as $clave) {
                 self::assertTrue(property_exists(Config::class, (string) $clave), "README.md:{$bloque['linea']}: Config no tiene la opción $clave.");
             }

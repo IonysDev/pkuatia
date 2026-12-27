@@ -5,6 +5,49 @@ Todos los cambios notables de PKuatia se documentan en este archivo.
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y el proyecto se adhiere (en lo posible) a [Versionado Semántico](https://semver.org/lang/es/).
 
+## [0.3.3] — No publicado
+
+Desde el 26/12/2026, Composer 2.9 o posterior no instala PKuatia 0.3.2 de cero, en ninguna versión de PHP: bloquea
+xmlseclibs 4.0.2 por un aviso de seguridad nuevo, y el CI fallaba por eso. Esta versión admite xmlseclibs 5.0.3, que lo
+corrige.
+
+**Para actualizar desde 0.3.2:** `composer update ionysdev/pkuatia -W`. En PHP 8.1 y 8.2, antes hay que ignorar el
+aviso `PKSA-8t27-w1tz-x58n` en el `composer.json` del proyecto (README, "xmlseclibs según la versión de PHP"): sin eso,
+Composer no puede resolver xmlseclibs y no actualiza. Un `composer install` desde un `composer.lock` existente no se
+bloquea.
+
+**Compatible hacia atrás:** no se elimina ni cambia ninguna firma pública, y los documentos y eventos firmados con
+xmlseclibs 5.0.3 salen idénticos byte a byte a los de la 4.0.2.
+
+### Seguridad
+
+- xmlseclibs `^4.0.2 || ^5.0.3` (antes `^4.0.2`). En PHP 8.3 o posterior, Composer instala la 5.0.3, que corrige
+  `PKSA-8t27-w1tz-x58n` (GHSA-c6f7-963g-57x7, 26/12/2026, severidad alta): un XML con una clave RSA desmesurada en la
+  firma consume la CPU al verificarla. El aviso alcanza a la 4.0.0 hasta la 5.0.2, la 4.x no tiene arreglo y la 5.x pide
+  PHP 8.3, así que en PHP 8.1 y 8.2 sigue la 4.0.2 con el aviso ignorado. En PKuatia afecta solo a
+  `Sifen::VerificarFirma()` y a `pkuatia verificar-firma` con XML de terceros: para firmar se usa la clave propia.
+  Comprobado con 12 documentos y sobres de eventos firmados con la misma clave: con la 4.0.2 (PHP 8.3) y con la 5.0.3
+  (PHP 8.4 y 8.5) salen idénticos byte a byte y verifican.
+
+### Agregado
+
+- Con xmlseclibs 5 en PHP 8.3.0 a 8.3.12, `SignHelper::SignRDE()` y `SignHelper::SignEvents()` (y por lo tanto
+  `Sifen::FirmarDE()` y los eventos) lanzan `FirmaException`, y `Sifen::VerificarFirma()` devuelve un `ResultadoFirma`
+  no válido que lo explica, sin llegar a xmlseclibs. Esas versiones de PHP tienen un error en
+  `DOMElement::getAttributeNames()` (GH-16149, corregido en PHP 8.3.13) que xmlseclibs 5 usa al firmar y al verificar:
+  el proceso terminaba con un segmentation fault, sin excepción ni mensaje (reproducido con PHP 8.3.12). La detección
+  está en la clase interna `Helpers\CompatibilidadXmlseclibs`.
+
+### Herramientas y CI
+
+- En PHP 8.1 y 8.2, el CI ignora `PKSA-8t27-w1tz-x58n` para instalar las dependencias; `composer audit` lo sigue
+  informando. En PHP 8.3 o posterior instala xmlseclibs 5.0.3.
+- `actions/checkout` de la v4 a la v7 (PR #31 de Dependabot).
+
+### Pendiente de homologación
+
+- Firmar con xmlseclibs 5.0.3 en `sifen-test`. Los XML firmados salen idénticos a los de la 4.0.2, que está homologada.
+
 ## [0.3.2] — 2026-12-25
 
 Fase E del roadmap de la evaluación del 02/10/2026: herramientas y documentación para quien integra la librería y
