@@ -140,6 +140,8 @@ class SignHelper
         if (self::$clave === null || self::$x509Cert === null) {
             throw new FirmaException("[SignHelper] No se ha inicializado el firmador de XML.");
         }
+        // xmlseclibs 5 con PHP 8.3.0 a 8.3.12 haría caer el proceso al firmar (GH-16149): mejor una excepción (0.3.3).
+        CompatibilidadXmlseclibs::asegurarFirma();
 
         $rde->DE->setDFecFirma($fechaFirma);
 
@@ -195,6 +197,7 @@ class SignHelper
         if (self::$clave === null || self::$x509Cert === null) {
             throw new FirmaException("[SignHelper] No se ha inicializado el firmador de XML.");
         }
+        CompatibilidadXmlseclibs::asegurarFirma();
 
         $xmlDocument = new DOMDocument('1.0', 'UTF-8');
         $xmlDocument->formatOutput = false;

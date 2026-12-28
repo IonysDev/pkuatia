@@ -6,6 +6,7 @@ use DateTime;
 use DOMDocument;
 use DOMElement;
 use DOMXPath;
+use IonysDev\Pkuatia\Helpers\CompatibilidadXmlseclibs;
 use IonysDev\Pkuatia\Helpers\FechaHelper;
 use RobRichards\XMLSecLibs\XMLSecEnc;
 use RobRichards\XMLSecLibs\XMLSecurityDSig;
@@ -53,6 +54,13 @@ final class VerificadorFirma
         if ($cantidad === 0) {
             $errores[] = new ErrorValidacion(OrigenError::Firma, 'El documento no tiene firma digital (Signature).', '0140', null, 'Signature',
                 sugerencia: 'Firmar con Sifen::FirmarDE() o Sifen::RegistrarEvento().');
+            return new ResultadoFirma([], $errores, $tipo);
+        }
+        // xmlseclibs 5 con PHP 8.3.0 a 8.3.12 haría caer el proceso al verificar (GH-16149): se informa sin verificar (0.3.3).
+        $problema = CompatibilidadXmlseclibs::problema();
+        if ($problema !== null) {
+            $errores[] = new ErrorValidacion(OrigenError::Firma, 'No se pudo verificar la firma en este entorno: ' . $problema, null, null, 'Signature',
+                sugerencia: 'Verificar con PHP 8.3.13 o posterior, o con xmlseclibs 4.0.2.');
             return new ResultadoFirma([], $errores, $tipo);
         }
         $firmas = [];

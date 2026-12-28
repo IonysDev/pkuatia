@@ -23,7 +23,7 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup PHP
         uses: shivammathur/setup-php@v2
@@ -35,6 +35,15 @@ jobs:
 
       - name: Validate composer.json
         run: composer validate --strict --no-check-lock
+
+      # xmlseclibs 5.0.3, la primera sin el aviso PKSA-8t27-w1tz-x58n, pide PHP 8.3: en 8.1 y 8.2 solo se instala la
+      # 4.0.2, que Composer bloquea por ese aviso. Se ignora solo para instalar (composer audit lo sigue informando) y
+      # solo en estos dos jobs; en 8.3 o posterior se instala la 5.0.3. Ver README, "Dependencias" (0.3.3).
+      - name: Allow xmlseclibs 4.0.2 on PHP 8.1 and 8.2
+        if: matrix.php == '8.1' || matrix.php == '8.2'
+        run: >-
+          composer config --global --json policy.advisories.ignore-id
+          '{"PKSA-8t27-w1tz-x58n": {"on-audit": false, "reason": "xmlseclibs 5.0.3, the first release without it, requires PHP 8.3"}}'
 
       - name: Install dependencies
         run: composer install --no-interaction --prefer-dist
