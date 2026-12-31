@@ -5,7 +5,7 @@ Todos los cambios notables de PKuatia se documentan en este archivo.
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y el proyecto se adhiere (en lo posible) a [Versionado Semántico](https://semver.org/lang/es/).
 
-## [0.3.3] — No publicado
+## [0.3.3] — 2026-12-31
 
 Desde el 26/12/2026, Composer 2.9 o posterior no instala PKuatia 0.3.2 de cero, en ninguna versión de PHP: bloquea
 xmlseclibs 4.0.2 por un aviso de seguridad nuevo, y el CI fallaba por eso. Esta versión admite xmlseclibs 5.0.3, que lo
@@ -47,6 +47,8 @@ xmlseclibs 5.0.3 salen idénticos byte a byte a los de la 4.0.2.
 ### Pendiente de homologación
 
 - Firmar con xmlseclibs 5.0.3 en `sifen-test`. Los XML firmados salen idénticos a los de la 4.0.2, que está homologada.
+  Con un certificado real, sin red, una factura y un sobre de dos eventos firmados con la 5.0.3 en PHP 8.4 verifican y
+  pasan los XSD de producción (27/12/2026); el envío quedó pendiente porque `sifen-test` no respondía.
 
 ## [0.3.2] — 2026-12-25
 
