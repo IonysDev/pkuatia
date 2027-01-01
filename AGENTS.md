@@ -101,6 +101,10 @@ demás tipos cambian el builder y la conversión:
   (`Constants::ESPERA_MINIMA_CONSULTA_LOTE_SEG`).
 - **Cancelación en `sifen-test`:** esperá 3 minutos desde la aprobación. El reloj de recepción del ambiente de pruebas
   va adelantado y una cancelación inmediata recibe 4009.
+- **xmlseclibs y la versión de PHP:** en PHP 8.3.13 o posterior, Composer instala xmlseclibs 5.0.3. En PHP 8.1 y 8.2
+  usa la 4.0.2, que no se instala sin ignorar el aviso `PKSA-8t27-w1tz-x58n` en el `composer.json` del proyecto. Con
+  xmlseclibs 5 en PHP 8.3.0 a 8.3.12, firmar lanza `FirmaException` (un error de PHP, GH-16149): se corrige
+  actualizando PHP, no el documento. Detalle en el README, "xmlseclibs según la versión de PHP".
 
 ### Autocorregir un rechazo
 

@@ -57,7 +57,7 @@
         "ext-openssl": "*",
         "ext-zip": "*",
         "ext-bcmath": "*",
-        "robrichards/xmlseclibs": "^4.0.2",
+        "robrichards/xmlseclibs": "^4.0.2 || ^5.0.3",
         "phpseclib/phpseclib": "^3.0.60",
         "krowinski/bcmath-extended": "^7.0"
     },

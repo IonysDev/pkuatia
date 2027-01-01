@@ -90,11 +90,12 @@ Esta biblioteca permite generar, firmar, enviar y consultar Documentos Tributari
 composer require ionysdev/pkuatia
 ```
 
-Para actualizar, con `-w`, que también actualiza las dependencias de la librería. Sin esa opción, si tu `composer.lock`
-tiene una dependencia más vieja que la que exige la versión nueva, Composer deja PKuatia donde estaba, sin dar un error:
+Para actualizar, con `-W`, que también actualiza las dependencias de la librería. Va en mayúscula: `-w` no toca las
+que tu proyecto pide en su propio `composer.json`. Si alguna queda más vieja de lo que exige la versión nueva, Composer
+deja PKuatia donde estaba, sin dar un error:
 
 ```bash
-composer update ionysdev/pkuatia -w
+composer update ionysdev/pkuatia -W
 ```
 
 ### Desde el repositorio
@@ -107,10 +108,52 @@ composer install
 
 ### Dependencias
 
-- **robrichards/xmlseclibs** (^4.0.2): para la firma digital XML
+- **robrichards/xmlseclibs** (^4.0.2 || ^5.0.3): para la firma digital XML. Composer elige la versión según tu PHP:
+  ver [xmlseclibs según la versión de PHP](#xmlseclibs-según-la-versión-de-php)
 - **phpseclib/phpseclib** (^3.0.60): la criptografía que usa xmlseclibs; el mínimo deja afuera las versiones
   alcanzadas por los avisos de seguridad del 21/12/2026
 - **krowinski/bcmath-extended** (^7.0): para operaciones matemáticas de precisión extendida
+
+#### xmlseclibs según la versión de PHP
+
+| PHP | xmlseclibs | Qué hacer |
+|---|---|---|
+| 8.3.13 o posterior | 5.0.3 | Nada |
+| 8.1 y 8.2 | 4.0.2 | Ignorar el aviso `PKSA-8t27-w1tz-x58n` para poder instalar |
+| 8.3.0 a 8.3.12 | 5.0.3, que no puede firmar | Actualizar PHP; si no se puede, fijar la 4.0.2 e ignorar el aviso |
+
+El 26/12/2026 se publicó el aviso de seguridad `PKSA-8t27-w1tz-x58n` (severidad alta) para xmlseclibs 4.0.0 a 5.0.2: un
+XML con una clave RSA desmesurada en la firma (en `RSAKeyValue` o en el certificado) consume la CPU mientras se
+verifica. La 5.0.3 lo corrige, pero pide PHP 8.3, y la 4.x no tiene arreglo. En PKuatia alcanza solo a la verificación
+de firmas de XML recibidos de terceros (`Sifen::VerificarFirma()` y `pkuatia verificar-firma`): para firmar, la
+librería usa tu propia clave. Si verificás XML que no generaste vos, hacelo con PHP 8.3.13 o posterior.
+
+Composer 2.9 o posterior no instala la 4.0.2 mientras el aviso esté activo, y un `composer update` que la incluya falla.
+En PHP 8.1 y 8.2 hay que ignorarlo en el `composer.json` de tu proyecto. Con Composer 2.9, el mismo contenido va en
+`config.audit.ignore`:
+
+```json
+{
+    "config": {
+        "policy": {
+            "advisories": {
+                "ignore-id": {
+                    "PKSA-8t27-w1tz-x58n": "xmlseclibs 5.0.3, que lo corrige, pide PHP 8.3"
+                }
+            }
+        }
+    }
+}
+```
+
+PHP 8.3.0 a 8.3.12 tienen un error en `DOMElement->getAttributeNames()` (GH-16149, corregido en PHP 8.3.13), que
+xmlseclibs 5 usa al firmar y al verificar: el proceso termina con un *segmentation fault*, sin mensaje. PKuatia lo
+detecta antes: la firma lanza `FirmaException` y `Sifen::VerificarFirma()` devuelve un resultado no válido que lo
+explica. La solución es actualizar PHP. Si no se puede, ignorá el aviso como en PHP 8.1 y fijá la 4.0.2:
+
+```bash
+composer require robrichards/xmlseclibs:4.0.2
+```
 
 ## 🔧 Configuración
 
